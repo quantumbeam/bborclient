@@ -7,4 +7,3 @@ class StudyExists(TypedDict, total=False):
     studydir: bool
     mysql: bool
     mongo: bool
-    obs: bool
