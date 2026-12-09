@@ -64,7 +64,7 @@ def load_gpx(
                 assert isinstance(phase, G2Phase)
                 for atom in phase.atoms():
                     assert isinstance(atom, G2AtomRecord)
-                    atom.data[atom.cia] == 'I' # type: ignore
+                    atom.data[atom.cia] = 'I'
     return gpx
 
 
