@@ -37,7 +37,33 @@ dev = [
     "pip-audit>=2.9.0",
     "pytest>=8.4.1",
     "python-semantic-release>=10.5.2",
-    "ruff>=0.14.5",
+]
+
+# Linting and formatting, the same settings as BBORview. Install ruff on its own
+# (e.g. `uv tool install ruff==<required-version>`); any other version refuses to run.
+[tool.ruff]
+required-version = "==0.17.6"
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "F",       # Pyflakes: unused imports and variables, undefined names
+    "E9",      # syntax errors and other code that can't run
+    "B",       # bugbear: mutable defaults, pointless comparisons and other likely bugs
+    "W605",    # invalid escapes in strings (a missing r'' on a regex; an error in future Python)
+    "RUF100",  # a `# noqa` that no longer suppresses anything
+    "S",       # bandit: assert used as a check, pickle loads and other security smells
+    "I",       # isort: import order (standard library, third party, own); fixed by --fix
+    "UP",      # pyupgrade: older syntax to Python 3.13's (f-strings for building strings)
+]
+ignore = [
+    "B905",  # zip()'s strict=; zipping sequences of different lengths is usually deliberate
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",  # pytest checks results with assert
 ]
 
 # Building
