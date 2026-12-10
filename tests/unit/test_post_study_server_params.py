@@ -7,14 +7,23 @@ is reported for the whole model (an empty location).
 The rules for the GPX file aren't covered: no client sends its contents yet.
 '''
 import io
+
 import pytest
 from pydantic import ValidationError
+
 from bbor_client.conf import (
-    MAX_STUDY_NAME_LENGTH, MAX_N_TRIALS_TOTAL, MAX_RANDOM_SEED,
-    MAX_FILE_NAME_LENGTH, MAX_MEAS_FILESIZE,
+    MAX_FILE_NAME_LENGTH,
+    MAX_MEAS_FILESIZE,
+    MAX_N_TRIALS_TOTAL,
+    MAX_RANDOM_SEED,
+    MAX_STUDY_NAME_LENGTH,
 )
 from bbor_client.params.post_study.server import (
-    StudyName, TrialNumbers, RandomSeed, MeasurementFile, InputFiles,
+    InputFiles,
+    MeasurementFile,
+    RandomSeed,
+    StudyName,
+    TrialNumbers,
 )
 
 

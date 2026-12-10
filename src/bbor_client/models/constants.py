@@ -1,5 +1,6 @@
 from typing import get_args
-from .study import Study, BeamSpec, DiffractionBase, Phase
+
+from .study import BeamSpec, DiffractionBase, Phase, Study
 from .trial import PolynomialBackground
 
 STUDY_STATUS:tuple = get_args(Study.model_fields['status'].annotation)

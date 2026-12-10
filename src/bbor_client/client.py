@@ -1,28 +1,30 @@
 import json
-from pydantic import FilePath
-from typing import Optional, Literal, Union
-from pathlib import Path
-import requests
-from requests.models import Response
-import pandas as pd
 from io import StringIO
+from pathlib import Path
+from typing import Literal
+
+import pandas as pd
+import requests
+from pydantic import FilePath
+from requests.models import Response
+
+from .conf import VERIFY_CERT
+from .models.study import Study
+from .models.task import TaskAggregation
+from .models.trial import Refine, Trial
+from .models.user import UserResponse as User
 from .params.post_study.client import PostStudyClientParams
 from .params.post_study.server import PostStudyServerParams
-from .models.user import UserResponse as User
-from .models.study import Study
-from .models.trial import Trial, Refine
-from. models.task import TaskAggregation
-from .conf import VERIFY_CERT
-from .util import api_url, require_token, validate_id
 from .parsers import selector
+from .util import api_url, require_token, validate_id
 
 
 class BBORClient:
     def __init__(
             self,
-            username: Optional[str] = None,
-            password: Optional[str] = None,
-            server: Union[Literal['mdx', 'local', 'docker'], str] = 'mdx',
+            username: str | None = None,
+            password: str | None = None,
+            server: Literal['mdx', 'local', 'docker'] | str = 'mdx',
     ):
         # Initialization
         self.server = server
@@ -45,11 +47,11 @@ class BBORClient:
             self,
             endpoint: str = '/',
             method: Literal['get','post','delete','put'] = 'get',
-            params: Optional[dict] = None,
-            data: Optional[dict] = None,
-            json: Optional[dict] = None,
-            files: Optional[list[tuple]] = None,
-            header: Optional[dict] = None,
+            params: dict | None = None,
+            data: dict | None = None,
+            json: dict | None = None,
+            files: list[tuple] | None = None,
+            header: dict | None = None,
             authorization: bool = False,
     ) -> Response:
         if not endpoint.startswith('/'):
@@ -78,7 +80,7 @@ class BBORClient:
         self,
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[User, Response, dict, None]:
+    ) -> User | Response | dict | None:
         response = self._send_api(
             endpoint = '/user/me',
             method = 'get',
@@ -120,7 +122,7 @@ class BBORClient:
         username: str,
         password: str,
         return_response: bool = False,
-    ) -> Optional[Response]:
+    ) -> Response | None:
         '''
         Get a token from the server. Also, get me, prmlist, ciflist.
         '''
@@ -149,7 +151,7 @@ class BBORClient:
             password: str,
             group_id: str,
             return_response: bool = False,
-    ) -> Optional[Response]:
+    ) -> Response | None:
         data = dict(
             name = username,
             pwd = password,
@@ -162,7 +164,7 @@ class BBORClient:
             json = data,
         )
         if response.status_code == 200:
-            print(f'User created successfully. Please make sure to store the password securely.')
+            print('User created successfully. Please make sure to store the password securely.')
             self.get_token(username, password)
         else:
             print('Request failed')
@@ -175,7 +177,7 @@ class BBORClient:
     def get_prm_list(
         self,
         return_response: bool = False,
-    ) -> Union[list[str], Response, None]:
+    ) -> list[str] | Response | None:
         response = self._send_api(
             endpoint = 'file/prm',
             method = 'get',
@@ -216,7 +218,7 @@ class BBORClient:
     @require_token
     def delete_prm(
         self,
-        filenames: Union[list[str], str],
+        filenames: list[str] | str,
         ignore_absent_files: bool = True,
         return_response: bool = False,
     ):
@@ -248,7 +250,7 @@ class BBORClient:
     def get_cif_list(
         self,
         return_response: bool = False,
-    ) -> Union[list[str], Response, None]:
+    ) -> list[str] | Response | None:
         response = self._send_api(
             endpoint = 'file/cif',
             method = 'get',
@@ -289,7 +291,7 @@ class BBORClient:
     @require_token
     def delete_cif(
         self,
-        filenames: Union[list[str], str],
+        filenames: list[str] | str,
         ignore_absent_files: bool = True,
         return_response: bool = False,
     ):
@@ -448,7 +450,7 @@ class BBORClient:
         self,
         return_response: bool = False,
         **kwargs,
-    ) -> Optional[Response]:
+    ) -> Response | None:
         '''Used from client'''
         # Validate with Client Parameter model and do some preprocessing
         client_interface_arg_model = PostStudyClientParams.model_validate(kwargs)
@@ -484,10 +486,10 @@ class BBORClient:
     @require_token
     def ask_task_status(
         self,
-        study_id: Optional[str] = None,
+        study_id: str | None = None,
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[TaskAggregation, Response, None]:
+    ) -> TaskAggregation | Response | None:
         if study_id is not None:
             param = {'study_id': study_id}
         else:
@@ -541,7 +543,7 @@ class BBORClient:
         id:str,
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[Study, dict, None, Response]:
+    ) -> Study | dict | None | Response:
         validate_id(id)
         response =  self._send_api(
             endpoint = '/study',
@@ -567,7 +569,7 @@ class BBORClient:
         scope: Literal['account', 'group'] = 'group',
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[list[Study], list[dict], None, Response]:
+    ) -> list[Study] | list[dict] | None | Response:
         if scope=='account':
             query |= {'user.$id': self.me.id} # type: ignore
         response = self._send_api(
@@ -593,7 +595,7 @@ class BBORClient:
         query: dict = {},
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[list[Study], list[dict], None, Response]:
+    ) -> list[Study] | list[dict] | None | Response:
         return self.find_studies(
             query=query,
             scope = 'account',
@@ -607,7 +609,7 @@ class BBORClient:
             study_name: str,
             return_json: bool = False,
             return_response: bool = False,
-    ) -> Union[pd.DataFrame, str, None, Response]:
+    ) -> pd.DataFrame | str | None | Response:
         response = self._send_api(
             endpoint = f'/study/{study_name}/optunadf',
             method = 'get',
@@ -655,7 +657,7 @@ class BBORClient:
         id:str,
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[Trial, dict, None, Response]:
+    ) -> Trial | dict | None | Response:
         validate_id(id)
         response =  self._send_api(
             endpoint = '/trial',
@@ -680,7 +682,7 @@ class BBORClient:
         query: dict = {},
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[list[Trial], list[dict], None, Response]:
+    ) -> list[Trial] | list[dict] | None | Response:
         response = self._send_api(
             endpoint = '/trials',
             method = 'post',
@@ -704,7 +706,7 @@ class BBORClient:
         study_id: str,
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[list[Trial], list[dict], None, Response]:
+    ) -> list[Trial] | list[dict] | None | Response:
         validate_id(study_id)
         query = {
             'parent_study.$id': str(study_id),
@@ -721,7 +723,7 @@ class BBORClient:
         study_id: str,
         return_dict: bool = False,
         # return_response: bool = False,
-    ) -> Union[list[Trial], list[dict], None]:
+    ) -> list[Trial] | list[dict] | None:
         validate_id(study_id)
         study = self.get_study(study_id)
         if study is None:
@@ -745,7 +747,7 @@ class BBORClient:
         id:str,
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[Refine, dict, None, Response]:
+    ) -> Refine | dict | None | Response:
         validate_id(id)
         response =  self._send_api(
             endpoint = '/refine',
@@ -770,7 +772,7 @@ class BBORClient:
         query: dict = {},
         return_dict: bool = False,
         return_response: bool = False,
-    ) -> Union[list[Refine], list[dict], None, Response]:
+    ) -> list[Refine] | list[dict] | None | Response:
         response = self._send_api(
             endpoint = '/refines',
             method = 'post',

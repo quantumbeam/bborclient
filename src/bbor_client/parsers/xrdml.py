@@ -1,6 +1,8 @@
-import xmltodict
 import re
-from .interface import ParserInterface, ParsedData
+
+import xmltodict
+
+from .interface import ParsedData, ParserInterface
 
 
 class Parser(ParserInterface):

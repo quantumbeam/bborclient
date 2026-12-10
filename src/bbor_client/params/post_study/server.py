@@ -1,9 +1,19 @@
-import json
-from pydantic import BaseModel, Field, StringConstraints, model_validator, field_validator, ConfigDict
-from typing import Annotated, Optional, BinaryIO, ClassVar
 from io import BufferedReader
+from typing import Annotated, BinaryIO, ClassVar
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+
+from ...conf import (
+    DEFAULT_N_TRIALS_TOTAL,
+    MAX_FILE_NAME_LENGTH,
+    MAX_FILE_SIZE,
+    MAX_MEAS_FILESIZE,
+    MAX_N_TRIALS_TOTAL,
+    MAX_RANDOM_SEED,
+    MAX_STUDY_NAME_LENGTH,
+    MIN_STUDY_NAME_LENGTH,
+)
 from ...util import get_file_size_from_binaryio
-from ...conf import MAX_STUDY_NAME_LENGTH, MIN_STUDY_NAME_LENGTH, MAX_N_TRIALS_TOTAL, DEFAULT_N_TRIALS_TOTAL, MAX_RANDOM_SEED, MAX_FILE_NAME_LENGTH, MAX_FILE_SIZE, MAX_MEAS_FILESIZE
 
 StudyNameConstraints = StringConstraints(
     max_length=MAX_STUDY_NAME_LENGTH,
@@ -39,7 +49,7 @@ class TrialNumbers(BaseModel):
     @model_validator(mode='after')
     def validate_n_startup_trials(self):
         if self.n_startup_trials > self.n_trials_total:
-            raise ValueError(f'n_startup_trials should be smaller than or equal to n_trials_total')
+            raise ValueError('n_startup_trials should be smaller than or equal to n_trials_total')
         return self
 
 class RandomSeed(BaseModel):
@@ -49,8 +59,8 @@ class RandomSeed(BaseModel):
     random_seed: Annotated[int, RandomSeedConstraints]
 
 class GPXFile(BaseModel):
-    gpx_filecontent: Optional[BinaryIO] = Field(None, exclude=True)
-    gpx_filename: Optional[Annotated[str, FileNameConstraints]] = None
+    gpx_filecontent: BinaryIO | None = Field(None, exclude=True)
+    gpx_filename: Annotated[str, FileNameConstraints] | None = None
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
     )
@@ -74,8 +84,8 @@ class GPXFile(BaseModel):
         return self
 
 class MeasurementFile(BaseModel):
-    measurement_filecontent: Optional[BufferedReader] = Field(None, exclude=True)
-    measurement_filename: Optional[Annotated[str, FileNameConstraints]] = None
+    measurement_filecontent: BufferedReader | None = Field(None, exclude=True)
+    measurement_filename: Annotated[str, FileNameConstraints] | None = None
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
     )
@@ -99,7 +109,7 @@ class MeasurementFile(BaseModel):
         return self
 
 class PRMFile(BaseModel):
-    prm_filename: Optional[Annotated[str, FileNameConstraints]] = None
+    prm_filename: Annotated[str, FileNameConstraints] | None = None
     prm_file_list: ClassVar[list[str]] = [] # Dynamically populated at runtime
 
     @field_validator('prm_filename', mode='after')
@@ -109,7 +119,7 @@ class PRMFile(BaseModel):
         return filename
 
 class CIFFile(BaseModel):
-    cif_filenames: Optional[list[Annotated[str, FileNameConstraints]]] = None
+    cif_filenames: list[Annotated[str, FileNameConstraints]] | None = None
     cif_file_list: ClassVar[list[str]] = [] # Dynamically populated at runtime
 
     @field_validator('cif_filenames', mode='after')
@@ -132,7 +142,7 @@ class InputFiles(
         gpxfile_present = self.gpx_filecontent is not None
         mfile_present = self.measurement_filecontent is not None
         if not (gpxfile_present + mfile_present == 1):
-            raise ValueError(f'Specify either gpxfile or measurement_file')
+            raise ValueError('Specify either gpxfile or measurement_file')
         return self
 
     @model_validator(mode='after')

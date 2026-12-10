@@ -1,6 +1,9 @@
-import io, re
+import io
+import re
+
 import pandas as pd
-from .interface import ParserInterface, ParsedData
+
+from .interface import ParsedData, ParserInterface
 
 # Text pattern for the main count data part
 SEP = r'[,\s\t]'

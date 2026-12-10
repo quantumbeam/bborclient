@@ -1,9 +1,7 @@
 from os import linesep as br
-from typing import TYPE_CHECKING, Any, Annotated
-from typing_extensions import TypeAlias
+from typing import TYPE_CHECKING, Annotated, Any, TypeAlias
+
 from pydantic import BaseModel, ConfigDict, PlainSerializer
-
-
 
 indent_unit = ' '*2
 def repr_value(value, depth) -> str:
@@ -12,7 +10,7 @@ def repr_value(value, depth) -> str:
     if isinstance(value, list):
         if len(value)==0:
             return '[]'
-        prefix = f'['
+        prefix = '['
         sep = f',{br}{ind2}'
         elements = f'{br}{ind2}' + sep.join(repr_value(e, depth+1) for e in value)
         suffix = f'{br}{ind1}]'
@@ -73,14 +71,14 @@ class DBRef_(ClientModel):
     id: str
 
 if TYPE_CHECKING:
-    from bunnet import PydanticObjectId
     from bson import DBRef
+    from bunnet import PydanticObjectId
     ObjectId: TypeAlias = 'PydanticObjectId | str'
     Link: TypeAlias = 'DBRef | DBRef_'
 else:
     try:
-        from bunnet import PydanticObjectId
         from bson import DBRef
+        from bunnet import PydanticObjectId
         HAS_BUNNET = True
 
         def serialize_dbref(obj: DBRef|dict|list) -> str|Any:

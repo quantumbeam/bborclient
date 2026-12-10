@@ -1,10 +1,18 @@
 import math
-from pydantic import BaseModel, Field, model_validator, field_validator, FilePath, DirectoryPath
-from typing import Annotated, Optional, ClassVar
-from pathlib import Path
 import random
-from .server import StudyNameConstraints, TrialNumbers, RandomSeedConstraints, DuplicateStudyControl, Tags, MeasurementConditions
-from ...conf import MAX_RANDOM_SEED, DEFAULT_N_TRIALS_TOTAL
+from pathlib import Path
+from typing import Annotated
+
+from pydantic import BaseModel, Field, FilePath, field_validator, model_validator
+
+from ...conf import DEFAULT_N_TRIALS_TOTAL, MAX_RANDOM_SEED
+from .server import (
+    MeasurementConditions,
+    RandomSeedConstraints,
+    StudyNameConstraints,
+    Tags,
+)
+
 
 class StudyNameInput(BaseModel):
     '''
@@ -16,8 +24,8 @@ class StudyNameInput(BaseModel):
 
     Further validations are applied by limiting maximum length and usable characters.
     '''
-    study_name: Optional[Annotated[str, StudyNameConstraints]] = None
-    study_name_base: Optional[str] = Field(None, exclude=True)
+    study_name: Annotated[str, StudyNameConstraints] | None = None
+    study_name_base: str | None = Field(None, exclude=True)
 
     @model_validator(mode='after')
     def validate_exclusive_study_names(self):
@@ -31,7 +39,7 @@ class StudyNameInput(BaseModel):
 
 class TrialNumberInput(BaseModel):
     n_trials_total: int = DEFAULT_N_TRIALS_TOTAL
-    n_startup_trials: Optional[int] = None
+    n_startup_trials: int | None = None
 
     @model_validator(mode='after')
     def generate_n_startup_trials(self):
@@ -51,14 +59,14 @@ class RandomSeedInput(BaseModel):
 
 
 class GPXFileInput(BaseModel):
-    gpxfile: Optional[FilePath] = Field(None, exclude=True)
+    gpxfile: FilePath | None = Field(None, exclude=True)
 
 class MeasurementFileInput(BaseModel):
-    measurementfile: Optional[FilePath] = Field(None, exclude=True)
+    measurementfile: FilePath | None = Field(None, exclude=True)
 
 class PRMFileInput(BaseModel):
-    prm_filename: Optional[str] = None
-    prmfile: Optional[FilePath] = Field(None, exclude=True)
+    prm_filename: str | None = None
+    prmfile: FilePath | None = Field(None, exclude=True)
     # prm_file_list: ClassVar[list[str]] = [] # Dynamically populated at runtime
     overwrite_prmfile: bool = Field(False, exclude=True)
 
@@ -89,8 +97,8 @@ class PRMFileInput(BaseModel):
     
 
 class CIFFileInput(BaseModel):
-    cif_filenames: Optional[list[str]] = None
-    ciffiles: Optional[list[FilePath]] = Field(None, exclude=True)
+    cif_filenames: list[str] | None = None
+    ciffiles: list[FilePath] | None = Field(None, exclude=True)
     # cif_file_list: ClassVar[list[str]] = [] # Dynamically populated at runtime
     overwrite_ciffiles: bool = Field(False, exclude=True)
 

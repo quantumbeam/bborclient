@@ -1,9 +1,12 @@
-from pydantic import BaseModel, Field, model_validator, conlist, ConfigDict
 from datetime import datetime, timedelta
-from typing import Literal, Annotated, Optional, Union
+from typing import Annotated, Literal
+
+from pydantic import ConfigDict, Field, conlist, model_validator
+
 # from bborclient.util import ClientModel, Link
 # from bborclient.models.base import ClientModel, Link
 from .base import ClientModel, Link, ObjectId
+
 # from bborconstants import GSASII_BG_FUNCTIONS
 # from bson import DBRef, ObjectId
 
@@ -12,14 +15,14 @@ class ConstantInt(ClientModel):
 
 class ConstantFloat(ClientModel):
     value: float
-    unit: Optional[str] = None
+    unit: str | None = None
 
 class ErrorPropergatedFloat(ConstantFloat):
     sig: float
 
 class RefinableFloat(ErrorPropergatedFloat):
     refine: bool = False
-    sig: Optional[float] = None
+    sig: float | None = None
 
 class ConstrainableFloat(RefinableFloat):
     is_constrained: bool = False
@@ -27,7 +30,7 @@ class ConstrainableFloat(RefinableFloat):
 class RefinableFloatList(ClientModel):
     values: list[float]
     # sigs: list[float] = [] #INFO: modified because sigs are ofter nulls
-    sigs: list[Union[float,None]] = []
+    sigs: list[float | None] = []
     refine: bool = False
 
     @model_validator(mode='after')
@@ -175,11 +178,7 @@ class SampleParametersBraggBrentano(SampleParametersBase):
     '''
     
 SampleParameters = Annotated[
-    Union[
-        SampleParametersDebyeScherrerCW,
-        SampleParametersDebyeScherrerTOF,
-        SampleParametersBraggBrentano
-    ],
+    SampleParametersDebyeScherrerCW | SampleParametersDebyeScherrerTOF | SampleParametersBraggBrentano,
     Field(discriminator = 'type')
 ]
 
@@ -386,11 +385,7 @@ class InstrumentParametersTOF(InstrumentParametersBase):
     '''
 
 InstrumentParameters = Annotated[
-    Union[
-        InstrumentParametersPXC,
-        InstrumentParametersPNC,
-        InstrumentParametersTOF,
-    ],
+    InstrumentParametersPXC | InstrumentParametersPNC | InstrumentParametersTOF,
     Field(discriminator = 'type')
 ]
 
@@ -401,7 +396,7 @@ class LatticeParameters(ClientModel):
     alpha: ConstrainableFloat
     beta: ConstrainableFloat
     gamma: ConstrainableFloat
-    volume: Optional[ErrorPropergatedFloat] = None
+    volume: ErrorPropergatedFloat | None = None
 
 
 class AtomParametersBase(ClientModel):
@@ -419,22 +414,19 @@ class AtomParametersAnisotropic(AtomParametersBase):
     U11: ConstrainableFloat
     U22: ConstrainableFloat
     U33: ConstrainableFloat
-    U12: Optional[ConstrainableFloat] = None
-    U13: Optional[ConstrainableFloat] = None
-    U23: Optional[ConstrainableFloat] = None
+    U12: ConstrainableFloat | None = None
+    U13: ConstrainableFloat | None = None
+    U23: ConstrainableFloat | None = None
 
 AtomParameters = Annotated[
-    Union[
-        AtomParametersIsotropic,
-        AtomParametersAnisotropic,
-    ],
+    AtomParametersIsotropic | AtomParametersAnisotropic,
     Field(discriminator='adp_model')
 ]
 
 class Fractions(ClientModel):
     phase_scale: RefinableFloat
-    wgt_frac: Optional[ErrorPropergatedFloat] = None
-    mol_frac: Optional[ErrorPropergatedFloat] = None
+    wgt_frac: ErrorPropergatedFloat | None = None
+    mol_frac: ErrorPropergatedFloat | None = None
 
 
 class IsotropicSizeModel(ClientModel):
@@ -460,11 +452,7 @@ class EllipsoidalSizeModel(ClientModel):
     LGmix: RefinableFloat
 
 SizeModel = Annotated[
-    Union[
-        IsotropicSizeModel,
-        UniaxialSizeModel,
-        EllipsoidalSizeModel,
-    ],
+    IsotropicSizeModel | UniaxialSizeModel | EllipsoidalSizeModel,
     Field(discriminator='model')
 ]
 
@@ -483,28 +471,24 @@ class UniaxialMustrainModel(ClientModel):
 class GeneralizedMustrainModel(ClientModel):
     model: Literal['generalized'] = 'generalized'
     S400: RefinableFloat
-    S040: Optional[RefinableFloat] = None
-    S004: Optional[RefinableFloat] = None
-    S220: Optional[RefinableFloat] = None
-    S202: Optional[RefinableFloat] = None
-    S022: Optional[RefinableFloat] = None
-    S310: Optional[RefinableFloat] = None
-    S103: Optional[RefinableFloat] = None
-    S031: Optional[RefinableFloat] = None
-    S130: Optional[RefinableFloat] = None
-    S301: Optional[RefinableFloat] = None
-    S013: Optional[RefinableFloat] = None
-    S211: Optional[RefinableFloat] = None
-    S121: Optional[RefinableFloat] = None
-    S112: Optional[RefinableFloat] = None
+    S040: RefinableFloat | None = None
+    S004: RefinableFloat | None = None
+    S220: RefinableFloat | None = None
+    S202: RefinableFloat | None = None
+    S022: RefinableFloat | None = None
+    S310: RefinableFloat | None = None
+    S103: RefinableFloat | None = None
+    S031: RefinableFloat | None = None
+    S130: RefinableFloat | None = None
+    S301: RefinableFloat | None = None
+    S013: RefinableFloat | None = None
+    S211: RefinableFloat | None = None
+    S121: RefinableFloat | None = None
+    S112: RefinableFloat | None = None
     LGmix: RefinableFloat
 
 MustrainModel = Annotated[
-    Union[
-        IsotropicMustrainModel,
-        UniaxialMustrainModel,
-        GeneralizedMustrainModel,
-    ],
+    IsotropicMustrainModel | UniaxialMustrainModel | GeneralizedMustrainModel,
     Field(discriminator='model')
 ]
 
@@ -517,34 +501,31 @@ class SphericalHarmonicsModel(ClientModel):
     model: Literal['Spherical-Harmonics'] = 'Spherical-Harmonics'
     order: int = Field(multiple_of=2, ge=0, le=32)
     coeffs: RefinableFloatList
-    names: Optional[list[str]] = None # GSASIIlattice.GenSHCoeff
-    penaltyHKL: Optional[list[str]] = None # c.f. maybe ['h0 k0 l0', 'h1 k1 l1']
-    zeroMRDtoler: Optional[float] = None
+    names: list[str] | None = None # GSASIIlattice.GenSHCoeff
+    penaltyHKL: list[str] | None = None # c.f. maybe ['h0 k0 l0', 'h1 k1 l1']
+    zeroMRDtoler: float | None = None
 
     @model_validator(mode='after')
     def validate_length(self):
         if self.names is None:
             return self
         if len(self.coeffs.values) != len(self.names):
-            raise ValueError(f'The coeffs and names should be equal in length.')
+            raise ValueError('The coeffs and names should be equal in length.')
         return self
 
 PreferredOrientationModel = Annotated[
-    Union[
-        MarchDollaseModel,
-        SphericalHarmonicsModel,
-    ],
+    MarchDollaseModel | SphericalHarmonicsModel,
     Field(discriminator='model')
 ]
 
 class HydrostaticStrainModel(ClientModel):
-    D11: Optional[RefinableFloat] = None
-    eA: Optional[RefinableFloat] = None
-    D22: Optional[RefinableFloat] = None
-    D33: Optional[RefinableFloat] = None
-    D12: Optional[RefinableFloat] = None
-    D13: Optional[RefinableFloat] = None
-    D23: Optional[RefinableFloat] = None
+    D11: RefinableFloat | None = None
+    eA: RefinableFloat | None = None
+    D22: RefinableFloat | None = None
+    D33: RefinableFloat | None = None
+    D12: RefinableFloat | None = None
+    D13: RefinableFloat | None = None
+    D23: RefinableFloat | None = None
 
 # class LayerDisplacementModel(BaseModel):
 #     layer_disp: RefinableFloat
@@ -558,15 +539,15 @@ class BabinetModel(ClientModel):
 
 class HistogramPhaseParameters(ClientModel):
     frac: Fractions
-    size: Optional[SizeModel] = None
-    mustrain: Optional[MustrainModel] = None
-    hstrain: Optional[HydrostaticStrainModel] = None
+    size: SizeModel | None = None
+    mustrain: MustrainModel | None = None
+    hstrain: HydrostaticStrainModel | None = None
     # layer_disp: LayerDisplacementModel|None = None
-    layer_disp: Optional[RefinableFloat] = None
-    pref_ori: Optional[PreferredOrientationModel] = None
+    layer_disp: RefinableFloat | None = None
+    pref_ori: PreferredOrientationModel | None = None
     # extinction: ExtinctionModel|None = None
-    extinction: Optional[RefinableFloat] = None
-    babinet: Optional[BabinetModel] = None
+    extinction: RefinableFloat | None = None
+    babinet: BabinetModel | None = None
 
 class PhaseParameters(ClientModel):
     LP: LatticeParameters
@@ -650,18 +631,18 @@ class RefinementParameters(ClientModel):
 class Rvalues(ClientModel):
     aborted: bool
     converged: bool
-    Rwp: Optional[float]
-    GOF: Optional[float]
-    chi2: Optional[float]
-    message: Optional[str]
+    Rwp: float | None
+    GOF: float | None
+    chi2: float | None
+    message: str | None
     SVD0: int
     SVDvars: list[str]
-    maxlam: Optional[float]
+    maxlam: float | None
     strongly_correlated_pairs: list[list]
-    Nvar: Optional[int]
-    Nobs: Optional[int]
+    Nvar: int | None
+    Nobs: int | None
     Nvarholded: list[str]
-    cycles: Optional[int]
+    cycles: int | None
 
 
 class RefineBasemodel(ClientModel):
@@ -693,7 +674,7 @@ class Trial(ClientModel):
     parent_study: Link
     group: Link
     refines: list[Link]
-    result_refine: Optional[RefineBasemodel]
+    result_refine: RefineBasemodel | None
     num: int = Field(validation_alias='trial_num')
     is_randomly_sampled: bool
     seed: int

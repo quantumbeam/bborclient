@@ -1,6 +1,8 @@
 import io
+
 import pandas as pd
-from .interface import ParserInterface, ParsedData
+
+from .interface import ParsedData, ParserInterface
 
 
 class Parser(ParserInterface):

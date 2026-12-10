@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field, computed_field, ConfigDict
-from typing import TypeAlias, Annotated, DefaultDict
 from collections import defaultdict
 from enum import Enum
+from typing import Annotated, TypeAlias
+
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 class QueueScope(BaseModel):
@@ -95,7 +96,7 @@ class TaskAggregation(BaseModel):
 
     queues: QueueScope = Field(default_factory=QueueScope)
 
-    workers: DefaultDict[
+    workers: defaultdict[
         WorkerName,
         Annotated[WorkerScope, Field(default_factory=WorkerScope)]
     ] = Field(default_factory=lambda: defaultdict(WorkerScope))

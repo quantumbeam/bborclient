@@ -1,8 +1,7 @@
-from abc import ABC, abstractmethod
-from typing import Union, Optional
-from pathlib import Path
 import io
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass
@@ -15,9 +14,9 @@ class ParsedData:
 class ParserInterface(ABC):
     def __init__(
             self,
-            filepath: Optional[Union[str,Path]] = None,
-            filename: Optional[str] = None,
-            filecontent: Optional[bytes] = None,
+            filepath: str | Path | None = None,
+            filename: str | None = None,
+            filecontent: bytes | None = None,
     ):
         # Populate path-related variables
         if filepath:

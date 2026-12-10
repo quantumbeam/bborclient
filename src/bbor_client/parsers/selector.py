@@ -1,10 +1,11 @@
 import importlib
-from typing import Type
+
 from .interface import ParserInterface
+
 
 def selector(
         filename: str,
-) -> Type[ParserInterface]:
+) -> type[ParserInterface]:
     extension = filename.lower().split('.')[-1]
     if extension in {'dat',}:
         extension = 'csv'

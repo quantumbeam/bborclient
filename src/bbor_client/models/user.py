@@ -1,5 +1,7 @@
-from pydantic import field_validator, model_validator, Field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
+
+from pydantic import field_validator
+
 from .base import ClientModel
 
 

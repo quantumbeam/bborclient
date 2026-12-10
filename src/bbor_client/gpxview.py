@@ -1,20 +1,20 @@
 import re
+from pathlib import Path
 from typing import Literal
+
 import numpy as np
 import pandas as pd
-from pathlib import Path
-
-import plotly.graph_objects as go
 import plotly.colors as pcolors
-from . import myPlotlyStyle
-
-from GSASII.GSASIIscriptable import G2Project, G2PwdrData, G2Phase, G2AtomRecord, SetPrintLevel
+import plotly.graph_objects as go
 from GSASII.GSASIIElem import GetElInfo
 from GSASII.GSASIIlattice import CellAbsorption
+from GSASII.GSASIIscriptable import G2AtomRecord, G2Phase, G2Project, G2PwdrData, SetPrintLevel
 from GSASII.GSASIIspc import MustrainNames
 
-from .conf import MFILE_SUFFIXES, CIF_SUFFIXES, PRM_SUFFIXES
+from . import myPlotlyStyle  # noqa: F401 registers the "mystyle" Plotly template the figures here use
+from .conf import CIF_SUFFIXES, MFILE_SUFFIXES, PRM_SUFFIXES
 from .models import trial as models
+
 
 def load_gpx(
     inputdir: Path|str|None = None,
