@@ -15,7 +15,7 @@ A Python client library for the **[BBO-Reitveld](https://app.bborietveld.quantum
 
 ## 📦 Requirements
 
-- Python 3.11 or higher
+- Python 3.13 or higher
 - Dependencies (automatically installed):
   - `requests`
   - `pydantic`
