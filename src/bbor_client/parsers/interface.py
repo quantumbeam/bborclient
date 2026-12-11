@@ -24,8 +24,10 @@ class ParserInterface(ABC):
             filename = filepath.name
             filecontent = filepath.read_bytes()
         
-        assert filename is not None, 'Either filepath or filename must be provided.'
-        assert filecontent is not None, 'Either filepath or filecontent must be provided.'
+        if filename is None:
+            raise ValueError('Either filepath or filename must be provided.')
+        if filecontent is None:
+            raise ValueError('Either filepath or filecontent must be provided.')
 
         # self._path = filepath.as_posix() #NOTE: Parser should not have file location info
         self._name = filename

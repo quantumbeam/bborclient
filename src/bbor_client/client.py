@@ -205,7 +205,8 @@ class BBORClient:
         return_response: bool = False,
     ):
         file = Path(file)
-        assert file.is_file()
+        if not file.is_file():
+            raise FileNotFoundError(f'{file} is not a file')
         with file.open(mode='r+b') as f:
             response = self._send_api(
                 endpoint = 'file/prm',
@@ -278,7 +279,8 @@ class BBORClient:
         return_response: bool = False,
     ):
         file = Path(file)
-        assert file.is_file()
+        if not file.is_file():
+            raise FileNotFoundError(f'{file} is not a file')
         with file.open(mode='r+b') as f:
             response = self._send_api(
                 endpoint = 'file/cif',
@@ -735,7 +737,6 @@ class BBORClient:
         if study is None:
             # print(f'Study "{study_id}" not found')
             return None
-        assert isinstance(study, Study)
         best_trial_ids = [best.trial.id for best in study.best_trials]
         trials = []
         for id in best_trial_ids:

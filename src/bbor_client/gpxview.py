@@ -8,7 +8,7 @@ import plotly.colors as pcolors
 import plotly.graph_objects as go
 from GSASII.GSASIIElem import GetElInfo
 from GSASII.GSASIIlattice import CellAbsorption
-from GSASII.GSASIIscriptable import G2AtomRecord, G2Phase, G2Project, G2PwdrData, SetPrintLevel
+from GSASII.GSASIIscriptable import G2Phase, G2Project, G2PwdrData, SetPrintLevel
 from GSASII.GSASIIspc import MustrainNames
 
 from . import myPlotlyStyle  # noqa: F401 registers the "mystyle" Plotly template the figures here use
@@ -49,7 +49,8 @@ def load_gpx(
             newgpx = newgpx,
         )
     else:
-        assert isinstance(ciffiles, list)
+        if ciffiles is None:
+            raise ValueError('load_gpx needs inputdir, gpxfile or ciffiles')
         gpx = G2Project(newgpx=newgpx)
         hist = gpx.add_powder_histogram(mfile, prmfile)
         for cif in ciffiles:
@@ -61,11 +62,17 @@ def load_gpx(
             )
         if Uiso:
             for phase in gpx.phases():
-                assert isinstance(phase, G2Phase)
                 for atom in phase.atoms():
-                    assert isinstance(atom, G2AtomRecord)
                     atom.data[atom.cia] = 'I'
     return gpx
+
+
+def _first_histogram(gpx: G2Project) -> G2PwdrData:
+    '''The gpx's first histogram; a gpx made by load_gpx always has one.'''
+    hist = gpx.histogram(0)
+    if not isinstance(hist, G2PwdrData):
+        raise ValueError(f'{gpx.filename} has no histogram')
+    return hist
 
 
 def reflection_df(
@@ -75,9 +82,8 @@ def reflection_df(
     '''
     Returns a dataframe of reflecting planes of a phase.
     '''
-    hist = gpx.histogram(0)
-    assert isinstance(hist, G2PwdrData)
-    reflist = hist.reflections()[phase.name]['RefList']
+    hist = _first_histogram(gpx)
+    reflist =hist.reflections()[phase.name]['RefList']
     if len(reflist[0])==15: # CW
         columns = ('H','K','L','mul','d','2th','sigma','gamma','Fosq','Fcsq','phase','Icorr','Prfo','Trans','ExtP')
     elif len(reflist[0])==18: # TOF
@@ -106,8 +112,7 @@ def plot_fitline(
     Show a line chart of a measured histogram, a fitline, a background component, and the difference of the histogram and fitline.
     '''
     colors = pcolors.qualitative.G10
-    hist = gpx.histogram(0)
-    assert isinstance(hist, G2PwdrData)
+    hist = _first_histogram(gpx)
     isCW = 'C' in hist.InstrumentParameters['Type'][0]
     fig = go.Figure()
     fig.update_layout(
@@ -156,7 +161,6 @@ def plot_fitline(
         )
     if showIndex:
         for i,phase in enumerate(gpx.phases()):
-            assert isinstance(phase, G2Phase)
             df = reflection_df(phase, gpx)
             fig.add_scatter(
                 x = df['2th'] if isCW else df['TOF'],
@@ -192,8 +196,7 @@ def print_parameters(
     Print most parameters to check.
     Note that not all are printed.
     '''
-    hist = gpx.histogram(0)
-    assert isinstance(hist, G2PwdrData)
+    hist = _first_histogram(gpx)
     if showIP:
         for ip in ('U','V','W','X','Y','Z','SH/L','Zero'):
             print(f'{ip:>4} = {hist.InstrumentParameters[ip][1]}')
@@ -201,7 +204,6 @@ def print_parameters(
         for sp in ('Scale', 'Shift', 'SurfRoughB'):
             print(f'{sp:>4} = {hist.SampleParameters[sp][0]}')
     for phase in gpx.phases():
-        assert isinstance(phase, G2Phase)
         SGData = phase['General']['SGData']
         print(f'{phase.name}')
         if showLP:
