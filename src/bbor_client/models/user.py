@@ -9,10 +9,10 @@ class GroupResponse(ClientModel):
     id: str
     abbr: str
 
-    @field_validator('id', mode='before')
+    @field_validator("id", mode="before")
     def pydanticobjectid_to_string(cls, value):
         return str(value)
-      
+
 
 class UserResponse(ClientModel):
     id: str
@@ -21,4 +21,3 @@ class UserResponse(ClientModel):
     disabled: bool = False
     created_at: datetime
     updated_at: datetime
-

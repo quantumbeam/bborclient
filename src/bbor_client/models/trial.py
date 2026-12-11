@@ -10,22 +10,28 @@ from .base import ClientModel, Link, ObjectId
 # from bborconstants import GSASII_BG_FUNCTIONS
 # from bson import DBRef, ObjectId
 
+
 class ConstantInt(ClientModel):
     value: int
+
 
 class ConstantFloat(ClientModel):
     value: float
     unit: str | None = None
 
+
 class ErrorPropergatedFloat(ConstantFloat):
     sig: float
+
 
 class RefinableFloat(ErrorPropergatedFloat):
     refine: bool = False
     sig: float | None = None
 
+
 class ConstrainableFloat(RefinableFloat):
     is_constrained: bool = False
+
 
 class RefinableFloatList(ClientModel):
     values: list[float]
@@ -33,36 +39,37 @@ class RefinableFloatList(ClientModel):
     sigs: list[float | None] = []
     refine: bool = False
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_list_length(self):
         values = self.values
         sigs = self.sigs
-        if len(sigs)==0:
+        if len(sigs) == 0:
             return self
         elif len(values) != len(sigs):
-            raise ValueError(f'The values and sigs should be equal in length. {values=}, {sigs=}')
+            raise ValueError(f"The values and sigs should be equal in length. {values=}, {sigs=}")
         else:
             return self
 
-class MillerIndex(ClientModel):
-    hkl: conlist(int, min_length=3, max_length=3) # type: ignore
 
+class MillerIndex(ClientModel):
+    hkl: conlist(int, min_length=3, max_length=3)  # type: ignore
 
 
 class SampleParametersBase(ClientModel):
     scale: RefinableFloat = Field(
         # serialization_alias='Scale',
-        alias='Scale',
+        alias="Scale",
     )
-    
+
+
 class SampleParametersDebyeScherrer(SampleParametersBase):
-    '''Parameters used commonly for all the Debye-Scherrer geometries'''
+    """Parameters used commonly for all the Debye-Scherrer geometries"""
 
     absorption: RefinableFloat = Field(
         # serialization_alias='Absorption',
-        alias='Absorption',
+        alias="Absorption",
     )
-    r'''
+    r"""
     Absorption (attenuation or transimission) correction factor.  
     This parameter assumes a cylindrical sample form and is therefore only valid for the Debye-Scherrer geometry.  
     In GSAS-II, a numerically approximated formula is used.  
@@ -76,21 +83,25 @@ class SampleParametersDebyeScherrer(SampleParametersBase):
     \[2\] [Function 'Absorb' in GSASIIpwd.py of the GSAS-II code](https://github.com/AdvancedPhotonSource/GSAS-II/blob/a741546c792d9844d581732e735c0668061b7ffa/GSASII/GSASIIpwd.py#L155)  
     \[3\] E. N. Maslen, *International Tables for Crystallography*, Vol. C, 1st Edition, ch. 6.3: X-ray absorption (2006).  
     \[4\] [T. Ida, *J. Appl. Cryst.* **43**, 1124 (2010)](https://doi.org/10.1107/S0021889810021199)
-    '''
+    """
+
 
 class SampleParametersDebyeScherrerTOF(SampleParametersDebyeScherrer):
-    '''Parameters used only for the Time-of-flight method'''
-    type: Literal['TOF'] = 'TOF'
+    """Parameters used only for the Time-of-flight method"""
+
+    type: Literal["TOF"] = "TOF"
+
 
 class SampleParametersDebyeScherrerCW(SampleParametersDebyeScherrer):
-    '''Parameters used for the constant wave length Debye-Scherrer geometries'''
-    type: Literal['DS'] = 'DS'
+    """Parameters used for the constant wave length Debye-Scherrer geometries"""
+
+    type: Literal["DS"] = "DS"
 
     displaceX: RefinableFloat = Field(
         # serialization_alias='DisplaceX',
-        alias='DisplaceX',
+        alias="DisplaceX",
     )
-    r'''
+    r"""
     Peak shift due to sample displacement  .  
     The correction is give by  
     $\displaystyle
@@ -101,13 +112,13 @@ class SampleParametersDebyeScherrerCW(SampleParametersDebyeScherrer):
     and $\mathrm{R_g}$ is the goniometer radius in mm.  
       
     R. B. Von Dreele, *International Tables for Crystallography*, Vol. H, 1st Edition, ch. 3.3: Powder diffraction peak profiles (2019).
-    '''
+    """
 
     displaceY: RefinableFloat = Field(
         # serialization_alias='DisplaceY',
-        alias='DisplaceY',
+        alias="DisplaceY",
     )
-    r'''
+    r"""
     Peak shift due to sample displacement  .  
     The correction is give by  
     $\displaystyle
@@ -118,17 +129,17 @@ class SampleParametersDebyeScherrerCW(SampleParametersDebyeScherrer):
     and $\mathrm{R_g}$ is the goniometer radius in mm.  
       
     R. B. Von Dreele, *International Tables for Crystallography*, Vol. H, 1st Edition, ch. 3.3: Powder diffraction peak profiles (2019).
-    '''
+    """
 
 
 class SampleParametersBraggBrentano(SampleParametersBase):
-    type: Literal['BB'] = 'BB'
+    type: Literal["BB"] = "BB"
 
     shift: RefinableFloat = Field(
         # serialization_alias='Shift',
-        alias='Shift',
+        alias="Shift",
     )
-    r'''
+    r"""
     Peak shift due to sample displacement from the center of the diffractometer circle.  
     The correction is given by  
     $\displaystyle
@@ -136,13 +147,13 @@ class SampleParametersBraggBrentano(SampleParametersBase):
     $,  
     where $\mathrm{s}$ is the sample displacement in $\mu$m (positive when displaced away from the focusing circle),  
     and $\mathrm{R_g}$ is the goniometer radius in mm.  
-    '''
+    """
 
     transparency: RefinableFloat = Field(
         # serialization_alias='Transparency',
-        alias='Shift',
+        alias="Shift",
     )
-    r'''
+    r"""
     Peak shift caused by penetration of the beam into the sample.  
     The correction is given by  
     $\displaystyle
@@ -151,101 +162,102 @@ class SampleParametersBraggBrentano(SampleParametersBase):
     where $1/\mu$ is the refinement parameter, *transparency*,  
     $\mu$ is the effective linear absorption coefficient in cm$^{-1}$,  
     and $\mathrm{R_g}$ is the goniometer radius in mm.
-    '''
+    """
 
     surf_roughA: RefinableFloat = Field(
         # serialization_alias='SurfRoughA',
-        alias='SurfRoughA',
+        alias="SurfRoughA",
     )
-    r'''
+    r"""
     Surface roughness correction for the intensity.  
     The factor is given by  
     $[\mathrm{A} + (1-\mathrm{A})\exp(-\mathrm{B}/\sin\theta)] / \mathrm{C}$,  
     where $\mathrm{C} = \mathrm{A} + (1-\mathrm{A})\exp(-\mathrm{B})$ is the normalization factor.  
     [P. Suortti, *J. Appl. Cryst.* **5**, 325 (1972)](https://doi.org/10.1107/S0021889872009707)
-    '''
+    """
 
     surf_roughB: RefinableFloat = Field(
         # serialization_alias='SurfRoughB',
-        alias='SurfRoughB',
+        alias="SurfRoughB",
     )
-    r'''
+    r"""
     Surface roughness correction for the intensity.  
     The factor is given by  
     $[\mathrm{A} + (1-\mathrm{A})\exp(-\mathrm{B}/\sin\theta)] / \mathrm{C}$,  
     where $\mathrm{C} = \mathrm{A} + (1-\mathrm{A})\exp(-\mathrm{B})$ is the normalization factor.  
     [P. Suortti, *J. Appl. Cryst.* **5**, 325 (1972)](https://doi.org/10.1107/S0021889872009707)
-    '''
-    
+    """
+
+
 SampleParameters = Annotated[
     SampleParametersDebyeScherrerCW | SampleParametersDebyeScherrerTOF | SampleParametersBraggBrentano,
-    Field(discriminator = 'type')
+    Field(discriminator="type"),
 ]
 
-class InstrumentParametersBase(ClientModel):
 
+class InstrumentParametersBase(ClientModel):
     X: RefinableFloat
-    r'''
+    r"""
     Lorentzian instrumental broadening parameter.  
     FWHM is given by  
     $\mathrm{X}/\cos\theta + \mathrm{Y}\tan\theta + \mathrm{Z}$ for CW measurements  
     and $\mathrm{X}d + \mathrm{Y}d^2 + Z$ for TOF measurements.
-    '''
+    """
 
     Y: RefinableFloat
-    r'''
+    r"""
     Lorentzian instrumental broadening parameter.  
     FWHM is given by  
     $\mathrm{X}/\cos\theta + \mathrm{Y}\tan\theta + \mathrm{Z}$ for CW measurements  
     and $\mathrm{X}d + \mathrm{Y}d^2 + Z$ for TOF measurements.
-    '''
+    """
 
     Z: RefinableFloat
-    r'''
+    r"""
     Lorentzian instrumental broadening parameter.  
     FWHM is given by  
     $\mathrm{X}/\cos\theta + \mathrm{Y}\tan\theta + \mathrm{Z}$ for CW measurements  
     and $\mathrm{X}d + \mathrm{Y}d^2 + Z$ for TOF measurements.
-    '''
+    """
 
     zero: RefinableFloat = Field(
         # serialization_alias='Zero',
-        alias='Zero',
+        alias="Zero",
     )
-    r'''
+    r"""
     Zero point correction for
     - 2$\theta$ in CW measurements in degrees
     - flight time in TOF measurements in microseconds
-    '''
+    """
+
 
 class InstrumentParametersPowderCW(InstrumentParametersBase):
-
     U: RefinableFloat
-    r'''
+    r"""
     The Gaussian instrumental broadening parameter.  
     FWHM is given by
     $\sqrt{\mathrm{U}{\tan}^2\theta + \mathrm{V}\tan\theta + \mathrm{W}}$
-    '''
+    """
 
     V: RefinableFloat
-    r'''
+    r"""
     The Gaussian instrumental broadening parameter.  
     FWHM is given by
     $\sqrt{\mathrm{U}{\tan}^2\theta + \mathrm{V}\tan\theta + \mathrm{W}}$
-    '''
+    """
 
     W: RefinableFloat
-    r'''
+    r"""
     The Gaussian instrumental broadening parameter.  
     FWHM is given by
     $\sqrt{\mathrm{U}{\tan}^2\theta + \mathrm{V}\tan\theta + \mathrm{W}}$
-    '''
+    """
 
     polariz: RefinableFloat = Field(
         # serialization_alias='Polariz.',
-        alias='Polariz.',
+        alias="Polariz.",
     )
-    r'''
+    r"""
     Polarization correction for the intensity.  
     The factor is given by  
     $\{(1-P)\cos^2\phi_\mathrm{az} + P\sin^2\phi_\mathrm{az}\}\cos^22\theta + (1-P)\sin^2\phi_\mathrm{az} + P\cos^2\phi_\mathrm{az}$,  
@@ -257,76 +269,79 @@ class InstrumentParametersPowderCW(InstrumentParametersBase):
     when considering the polarization direction in the orbital plane of the sychrotron.  
     [L.V. Azaroff, Acta Cryst. **8**, 701 (1955)](https://doi.org/10.1107/S0365110X55002156)  
     [R.B. Von Dreele and W. Xu, J. Appl. Cryst. **53**, 1559 (2020)](https://doi.org/10.1107/S1600576720014132)
-    '''
+    """
 
     SH_L: RefinableFloat = Field(
         # serialization_alias='SH/L',
-        alias='SH/L',
+        alias="SH/L",
     )
-    r'''
+    r"""
     Asymmetric peak broadening ratio, $(S+H)/L$,  
     of [the Finger-Cox-Jephcoat modified Pseudo-Voigt function](https://doi.org/10.1107/S0021889894004218),  
     where $S$ and $H$ are sample and slit heights and $L$ is the goniometer diameter.  
-    '''
+    """
+
 
 class InstrumentParametersPXC(InstrumentParametersPowderCW):
-    type: Literal['PXC'] = 'PXC'
+    type: Literal["PXC"] = "PXC"
     I2_I1: RefinableFloat = Field(
         # serialization_alias='I(L2)/I(L1)',
-        alias='I(L2)/I(L1)',
+        alias="I(L2)/I(L1)",
     )
-    r'''
+    r"""
     The intensity ratio of $\alpha_2$ to $\alpha_1$ of a characteristic x-ray beam.
-    '''
+    """
+
 
 class InstrumentParametersPNC(InstrumentParametersPowderCW):
-    type: Literal['PNC'] = 'PNC'
+    type: Literal["PNC"] = "PNC"
+
 
 class InstrumentParametersTOF(InstrumentParametersBase):
-    type: Literal['PNT'] = 'PNT'
-    r'''
+    type: Literal["PNT"] = "PNT"
+    r"""
     It is apparently unused in calculations of GSAS-II.  
     The difC is used for the conversion from TOF to d-space instead.
-    '''
+    """
 
     sig0: RefinableFloat = Field(
         # serialization_alias='sig-0',
-        alias='sig-0',
+        alias="sig-0",
     )
-    r'''
+    r"""
     $\sigma = \sigma_0 + \sigma_1d^2 + \sigma_2d^4 + \sigma_\mathrm{q}d$  
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)
-    '''
+    """
 
     sig1: RefinableFloat = Field(
         # serialization_alias='sig-1',
-        alias='sig-1',
+        alias="sig-1",
     )
-    r'''
+    r"""
     $\sigma = \sigma_0 + \sigma_1d^2 + \sigma_2d^4 + \sigma_\mathrm{q}d$  
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)
-    '''
+    """
 
     sig2: RefinableFloat = Field(
         # serialization_alias='sig-2',
-        alias='sig-2',
+        alias="sig-2",
     )
-    r'''
+    r"""
     $\sigma = \sigma_0 + \sigma_1d^2 + \sigma_2d^4 + \sigma_\mathrm{q}d$  
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)
-    '''
+    """
 
     sigq: RefinableFloat = Field(
         # serialization_alias='sig-q',
-        alias='sig-q',
+        alias="sig-q",
     )
-    r'''
+    r"""
     $\sigma = \sigma_0 + \sigma_1d^2 + \sigma_2d^4 + \sigma_\mathrm{q}d$  
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)
-    '''
+    """
 
     alpha: RefinableFloat
-    r'''
+    r"""
     $\alpha_1$ of $\alpha = \alpha_1/d$,  
     where $\alpha$ represents the exponetial rise of an asymmetric peak in the *double exponetial pseudo-Voigt convolution function*.  
     It appears to be a convolution between the pseudo-Voigt  
@@ -334,60 +349,61 @@ class InstrumentParametersTOF(InstrumentParametersBase):
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)  
     [R.B. Von Dreele *et al.*, J. Appl. Cryst. **15**, 581 (1982)](https://doi.org/10.1107/S0021889882012722)  
     [R.B. Von Dreele *et al.*, J. Appl. Cryst. **54**, 3 (2021)](https://doi.org/10.1107/S1600576720014624)
-    '''
+    """
 
     beta0: RefinableFloat = Field(
         # serialization_alias='beta-0',
-        alias='beta-0',
+        alias="beta-0",
     )
-    r'''
+    r"""
     $\beta = \beta_0 + \beta_1/d^4 + \beta_\mathrm{q}/d^2$,  
     where $\beta$ is the slow exponential decay of an asymmetric peak in the *double exponential pseudo-Voigt convolution function*.  
     See the description of $\alpha$ for more details.
-    '''
+    """
 
     beta1: RefinableFloat = Field(
         # serialization_alias='beta-1',
-        alias='beta-1',
+        alias="beta-1",
     )
-    r'''
+    r"""
     $\beta = \beta_0 + \beta_1/d^4 + \beta_\mathrm{q}/d^2$,  
     where $\beta$ is the slow exponential decay of an asymmetric peak in the *double exponential pseudo-Voigt convolution function*.  
     See the description of $\alpha$ for more details.
-    '''
+    """
 
     betaq: RefinableFloat = Field(
-        serialization_alias='beta-q',
-        alias='beta-q',
+        serialization_alias="beta-q",
+        alias="beta-q",
     )
-    r'''
+    r"""
     $\beta = \beta_0 + \beta_1/d^4 + \beta_\mathrm{q}/d^2$,  
     where $\beta$ is the slow exponential decay of an asymmetric peak in the *double exponential pseudo-Voigt convolution function*.  
     See the description of $\alpha$ for more details.
-    '''
+    """
 
     difA: RefinableFloat
-    r'''
+    r"""
     $\mathrm{TOF} = \mathrm{difC}\cdot d + \mathrm{difA}\cdot d^2 + \mathrm{difB}/d + zero$  
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)
-    '''
+    """
 
     difB: RefinableFloat
-    r'''
+    r"""
     $\mathrm{TOF} = \mathrm{difC}\cdot d + \mathrm{difA}\cdot d^2 + \mathrm{difB}/d + zero$  
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)
-    '''
+    """
 
     difC: RefinableFloat
-    r'''
+    r"""
     $\mathrm{TOF} = \mathrm{difC}\cdot d + \mathrm{difA}\cdot d^2 + \mathrm{difB}/d + zero$  
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)
-    '''
+    """
+
 
 InstrumentParameters = Annotated[
-    InstrumentParametersPXC | InstrumentParametersPNC | InstrumentParametersTOF,
-    Field(discriminator = 'type')
+    InstrumentParametersPXC | InstrumentParametersPNC | InstrumentParametersTOF, Field(discriminator="type")
 ]
+
 
 class LatticeParameters(ClientModel):
     a: ConstrainableFloat
@@ -405,12 +421,14 @@ class AtomParametersBase(ClientModel):
     z: ConstrainableFloat
     frac: RefinableFloat
 
+
 class AtomParametersIsotropic(AtomParametersBase):
-    adp_model: Literal['isotropic'] = 'isotropic'
+    adp_model: Literal["isotropic"] = "isotropic"
     Uiso: RefinableFloat
 
+
 class AtomParametersAnisotropic(AtomParametersBase):
-    adp_model: Literal['anisotropic'] = 'anisotropic'
+    adp_model: Literal["anisotropic"] = "anisotropic"
     U11: ConstrainableFloat
     U22: ConstrainableFloat
     U33: ConstrainableFloat
@@ -418,10 +436,9 @@ class AtomParametersAnisotropic(AtomParametersBase):
     U13: ConstrainableFloat | None = None
     U23: ConstrainableFloat | None = None
 
-AtomParameters = Annotated[
-    AtomParametersIsotropic | AtomParametersAnisotropic,
-    Field(discriminator='adp_model')
-]
+
+AtomParameters = Annotated[AtomParametersIsotropic | AtomParametersAnisotropic, Field(discriminator="adp_model")]
+
 
 class Fractions(ClientModel):
     phase_scale: RefinableFloat
@@ -430,19 +447,21 @@ class Fractions(ClientModel):
 
 
 class IsotropicSizeModel(ClientModel):
-    model:Literal['isotropic'] = 'isotropic'
-    size: RefinableFloat # 0 <= size <= 10
+    model: Literal["isotropic"] = "isotropic"
+    size: RefinableFloat  # 0 <= size <= 10
     LGmix: RefinableFloat
 
+
 class UniaxialSizeModel(ClientModel):
-    model: Literal['uniaxial'] = 'uniaxial'
+    model: Literal["uniaxial"] = "uniaxial"
     unique_axis: MillerIndex
     equatorial: RefinableFloat
     axial: RefinableFloat
     LGmix: RefinableFloat
 
+
 class EllipsoidalSizeModel(ClientModel):
-    model: Literal['ellipsoidal'] = 'ellipsoidal'
+    model: Literal["ellipsoidal"] = "ellipsoidal"
     S11: RefinableFloat
     S22: RefinableFloat
     S33: RefinableFloat
@@ -451,25 +470,26 @@ class EllipsoidalSizeModel(ClientModel):
     S23: RefinableFloat
     LGmix: RefinableFloat
 
-SizeModel = Annotated[
-    IsotropicSizeModel | UniaxialSizeModel | EllipsoidalSizeModel,
-    Field(discriminator='model')
-]
+
+SizeModel = Annotated[IsotropicSizeModel | UniaxialSizeModel | EllipsoidalSizeModel, Field(discriminator="model")]
+
 
 class IsotropicMustrainModel(ClientModel):
-    model: Literal['isotropic'] = 'isotropic'
+    model: Literal["isotropic"] = "isotropic"
     strain: RefinableFloat
     LGmix: RefinableFloat
 
+
 class UniaxialMustrainModel(ClientModel):
-    model: Literal['uniaxial'] = 'uniaxial'
+    model: Literal["uniaxial"] = "uniaxial"
     unique_axis: MillerIndex
     equatorial: RefinableFloat
     axial: RefinableFloat
     LGmix: RefinableFloat
 
+
 class GeneralizedMustrainModel(ClientModel):
-    model: Literal['generalized'] = 'generalized'
+    model: Literal["generalized"] = "generalized"
     S400: RefinableFloat
     S040: RefinableFloat | None = None
     S004: RefinableFloat | None = None
@@ -487,36 +507,37 @@ class GeneralizedMustrainModel(ClientModel):
     S112: RefinableFloat | None = None
     LGmix: RefinableFloat
 
+
 MustrainModel = Annotated[
-    IsotropicMustrainModel | UniaxialMustrainModel | GeneralizedMustrainModel,
-    Field(discriminator='model')
+    IsotropicMustrainModel | UniaxialMustrainModel | GeneralizedMustrainModel, Field(discriminator="model")
 ]
 
+
 class MarchDollaseModel(ClientModel):
-    model: Literal['March-Dollase'] = 'March-Dollase'
+    model: Literal["March-Dollase"] = "March-Dollase"
     ratio: RefinableFloat
     unique_axis: MillerIndex
 
+
 class SphericalHarmonicsModel(ClientModel):
-    model: Literal['Spherical-Harmonics'] = 'Spherical-Harmonics'
+    model: Literal["Spherical-Harmonics"] = "Spherical-Harmonics"
     order: int = Field(multiple_of=2, ge=0, le=32)
     coeffs: RefinableFloatList
-    names: list[str] | None = None # GSASIIlattice.GenSHCoeff
-    penaltyHKL: list[str] | None = None # c.f. maybe ['h0 k0 l0', 'h1 k1 l1']
+    names: list[str] | None = None  # GSASIIlattice.GenSHCoeff
+    penaltyHKL: list[str] | None = None  # c.f. maybe ['h0 k0 l0', 'h1 k1 l1']
     zeroMRDtoler: float | None = None
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_length(self):
         if self.names is None:
             return self
         if len(self.coeffs.values) != len(self.names):
-            raise ValueError('The coeffs and names should be equal in length.')
+            raise ValueError("The coeffs and names should be equal in length.")
         return self
 
-PreferredOrientationModel = Annotated[
-    MarchDollaseModel | SphericalHarmonicsModel,
-    Field(discriminator='model')
-]
+
+PreferredOrientationModel = Annotated[MarchDollaseModel | SphericalHarmonicsModel, Field(discriminator="model")]
+
 
 class HydrostaticStrainModel(ClientModel):
     D11: RefinableFloat | None = None
@@ -527,15 +548,18 @@ class HydrostaticStrainModel(ClientModel):
     D13: RefinableFloat | None = None
     D23: RefinableFloat | None = None
 
+
 # class LayerDisplacementModel(BaseModel):
 #     layer_disp: RefinableFloat
 
 # class ExtinctionModel(BaseModel):
 #     extinction: RefinableFloat
 
+
 class BabinetModel(ClientModel):
     A: RefinableFloat
     U: RefinableFloat
+
 
 class HistogramPhaseParameters(ClientModel):
     frac: Fractions
@@ -549,23 +573,25 @@ class HistogramPhaseParameters(ClientModel):
     extinction: RefinableFloat | None = None
     babinet: BabinetModel | None = None
 
+
 class PhaseParameters(ClientModel):
     LP: LatticeParameters
     atoms: dict[str, AtomParameters]
     HAP: HistogramPhaseParameters
 
+
 class PolynomialBackground(ClientModel):
     func: Literal[
-        'chebyschev',
-        'cosine',
-        'chebyschev-1',
-        'Q^2 power series',
-        'Q^-2 power series',
-        'lin interpolate',
-        'inv interpolate',
-        'log interpolate',
+        "chebyschev",
+        "cosine",
+        "chebyschev-1",
+        "Q^2 power series",
+        "Q^-2 power series",
+        "lin interpolate",
+        "inv interpolate",
+        "log interpolate",
     ]
-    r'''
+    r"""
     **Chebyschev** : $\displaystyle \sum_{i=0}^{n-1} \mathrm{c}_i \left(-1+2\frac{x-x_0}{x_\mathrm{N}-2x_0}\right)^i$
 
     **Chebyschev-1** : $\displaystyle \sum_{i=0}^{n-1} \mathrm{c}_i \cos\left[i\cos^{-1}\left(-1+2\frac{x-x_0}{x_\mathrm{N}-x_0}\right)\right]$
@@ -594,28 +620,34 @@ class PolynomialBackground(ClientModel):
     - $x$ represents either $2\theta$ or time-of-flight.
     - $x_0$ and $x_\mathrm{N}$ are the lower and upper bounds of the $x$ range considered.
     - $q = 4\pi\sin\theta/\lambda$ or $2\pi t/\mathrm{difC}$
-    '''
-    
+    """
+
     coeffs: RefinableFloatList
 
+
 class DebyeDiffuseBackground(ClientModel):
-    '''A * sin(qR) * exp(-Uq^2) / qR'''
+    """A * sin(qR) * exp(-Uq^2) / qR"""
+
     A: RefinableFloat
     R: RefinableFloat
     U: RefinableFloat
 
+
 class PeakBackground(ClientModel):
-    '''FCJ-pseudo-voigt.
-    The asymmetry parameter SH/L is also concerned'''
+    """FCJ-pseudo-voigt.
+    The asymmetry parameter SH/L is also concerned"""
+
     position: RefinableFloat
     intensity: RefinableFloat
     sigma: RefinableFloat
     gamma: RefinableFloat
 
+
 class BackgroundParameters(ClientModel):
     polynomial: PolynomialBackground
     debyes: list[DebyeDiffuseBackground] = []
     peaks: list[PeakBackground] = []
+
 
 class RefinementParameters(ClientModel):
     algorithm: str
@@ -627,6 +659,7 @@ class RefinementParameters(ClientModel):
     constraints: dict
     restraints: dict
     rigid_bodies: dict
+
 
 class Rvalues(ClientModel):
     aborted: bool
@@ -649,33 +682,34 @@ class RefineBasemodel(ClientModel):
     sequence_index: int  # one or larger
     SP: SampleParameters
     IP: InstrumentParameters
-    phases : dict[str, PhaseParameters]
+    phases: dict[str, PhaseParameters]
     BP: BackgroundParameters
     RP: RefinementParameters
     Rval: Rvalues
 
 
 class Refine(RefineBasemodel):
-    id: ObjectId = Field(validation_alias='_id')
+    id: ObjectId = Field(validation_alias="_id")
     # parent_trial: Link['Trial']
     parent_trial: Link
     group: Link
     start_at: datetime
     time_to_complete: timedelta
-    status: Literal['SUCCESS', 'FAILED', 'TIMEOUT']|None = None # Added since v2.3.2
-    exception: str|None = None # Added since v2.3.2
+    status: Literal["SUCCESS", "FAILED", "TIMEOUT"] | None = None  # Added since v2.3.2
+    exception: str | None = None  # Added since v2.3.2
 
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
     )
 
+
 class Trial(ClientModel):
-    id: ObjectId = Field(validation_alias='_id')
+    id: ObjectId = Field(validation_alias="_id")
     parent_study: Link
     group: Link
     refines: list[Link]
     result_refine: RefineBasemodel | None
-    num: int = Field(validation_alias='trial_num')
+    num: int = Field(validation_alias="trial_num")
     is_randomly_sampled: bool
     seed: int
     start_at: datetime

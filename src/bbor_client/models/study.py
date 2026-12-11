@@ -9,7 +9,6 @@ from .base import ClientModel, Link, ObjectId
 # from .constants import DIFFRACTION_BEAM_TYPES, DIFFRACTION_SAMPLE_TYPES, DIFFRACTION_METHODS, DIFFRACTION_GEOMETRIES, CRYSTAL_SYSTEMS, STUDY_STATUS
 
 
-
 class TrialNum(ClientModel):
     num: int
     trial: Link
@@ -18,21 +17,23 @@ class TrialNum(ClientModel):
         arbitrary_types_allowed=True,
     )
 
+
 class BestTrial(ClientModel):
-    approach: Literal['lowestRwp']
+    approach: Literal["lowestRwp"]
     trial_num: int
     trial: Link
     Rwp: float
     GOF: float
     staled: bool = False
-    
+
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
     )
 
+
 class Instrument(ClientModel):
     name: str | None = None
-    type: Literal['desktop', 'standing', 'beamline', None] = None
+    type: Literal["desktop", "standing", "beamline", None] = None
     catalog_id: str | None = None
     catalog_name: str | None = None
     beamline: str | None = None
@@ -41,51 +42,60 @@ class Instrument(ClientModel):
     attachment: list[str] = []
     tags: list[str] = []
 
+
 class BeamSpec(ClientModel):
-    type: Literal['x-ray', 'neutron']# .constants.DIFFRACTION_BEAM_TYPES
-    structure: Literal['continuous', 'pulse']# .constants.DIFFRACTION_BEAM_STRUCTURES
+    type: Literal["x-ray", "neutron"]  # .constants.DIFFRACTION_BEAM_TYPES
+    structure: Literal["continuous", "pulse"]  # .constants.DIFFRACTION_BEAM_STRUCTURES
     # source: Literal[*XRAY_SOURCES]|None = None # type: ignore
-    #NOTE: Target element is not included in a gpx object
+    # NOTE: Target element is not included in a gpx object
     wave_lengths: list[float] | float | None
+
 
 class DiffractionBase(ClientModel):
     # load_from_gpx: bool
     measurement_file: str
     instrument: Instrument
-    type: str = Field(pattern=r'[PS][XN][CT]-(BB|DS)') #e.g. 'PXC-BB'
-    sample_form: Literal['powder', 'single']
-    method: Literal['CW', 'TOF']
-    geometry: Literal['Bragg-Brentano', 'Debye-Scherrer']
+    type: str = Field(pattern=r"[PS][XN][CT]-(BB|DS)")  # e.g. 'PXC-BB'
+    sample_form: Literal["powder", "single"]
+    method: Literal["CW", "TOF"]
+    geometry: Literal["Bragg-Brentano", "Debye-Scherrer"]
     beam: BeamSpec
     bank: int
     azimuth: float | None = None
     measurement_id: Any = None
 
+
 class BraggBrentano(DiffractionBase):
-    method: Literal['CW']
-    geometry: Literal['Bragg-Brentano']
+    method: Literal["CW"]
+    geometry: Literal["Bragg-Brentano"]
     gonio_radius: float
+
 
 class DebyeScherrer(DiffractionBase):
-    method: Literal['CW']
-    geometry: Literal['Debye-Scherrer']
+    method: Literal["CW"]
+    geometry: Literal["Debye-Scherrer"]
     gonio_radius: float
 
-MonochromaticBeam = Annotated[BraggBrentano | DebyeScherrer, Field(discriminator='geometry')]
+
+MonochromaticBeam = Annotated[BraggBrentano | DebyeScherrer, Field(discriminator="geometry")]
+
 
 class TimeOfFlight(DiffractionBase):
-    method: Literal['TOF']
-    geometry: Literal['Debye-Scherrer']
+    method: Literal["TOF"]
+    geometry: Literal["Debye-Scherrer"]
     flight_path: float
     two_theta: float
 
-Diffraction = Annotated[MonochromaticBeam | TimeOfFlight, Field(discriminator='method')]
+
+Diffraction = Annotated[MonochromaticBeam | TimeOfFlight, Field(discriminator="method")]
+
 
 class Phase(ClientModel):
     name: str
     space_group: str
-    crystal_system: Literal['cubic', 'tetragonal', 'orthorhombic', 'monoclinic', 'triclinic', 'hexagonal', 'trigonal']
+    crystal_system: Literal["cubic", "tetragonal", "orthorhombic", "monoclinic", "triclinic", "hexagonal", "trigonal"]
     formula: str | None = None
+
 
 class Sample(ClientModel):
     phases: list[Phase]
@@ -105,18 +115,18 @@ class ResumableAttributes(ClientModel):
 
 
 class Study(ClientModel):
-    id: ObjectId = Field(validation_alias='_id')
+    id: ObjectId = Field(validation_alias="_id")
     study_name: str
     user: Link
     group: Link
-    status: Literal['CREATED', 'QUEUING', 'COMPLETED', 'ARCHIVED']
+    status: Literal["CREATED", "QUEUING", "COMPLETED", "ARCHIVED"]
     trials: list[TrialNum]
     resumables: list[ResumableAttributes]
-    start_at: datetime #NOTE: Duplicated for searching the collection
+    start_at: datetime  # NOTE: Duplicated for searching the collection
     updated_at: datetime
     n_trials_total: int
     n_startup_trials: int
-    random_seed: int | Literal['random'] | None
+    random_seed: int | Literal["random"] | None
     # random_seed_fix: int
     sequence_version: str | None = None
     # sequence_version_fix: str

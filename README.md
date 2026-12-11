@@ -39,25 +39,27 @@ pip install git+https://github.com/quantumbeam/bborclient.git
 #### Create an account
 ```Python
 from bbor_client import BBORClient
+
 client = BBORClient()
 client.create_user(
-    username = 'your_username',
-    password = 'your_password',
-    group_id = 'your_group_id',
+    username="your_username",
+    password="your_password",
+    group_id="your_group_id",
 )
 ```
 
 #### Start a Study of BBO-Rietveld analysis
 ```Python
 from bbor_client import BBORClient
-client = BBORClient('your_username', 'your_password')
+
+client = BBORClient("your_username", "your_password")
 
 # Start a BBO-Rietveld study
 client.post_bborietveld_study_task(
-    study_name_base = 'study_name',
-    measurementfile = '/path/xrd_data.csv',
-    ciffiles = '/path/NaCl.cif',
-    prmfile = '/path/XC-BB.instprm',
+    study_name_base="study_name",
+    measurementfile="/path/xrd_data.csv",
+    ciffiles="/path/NaCl.cif",
+    prmfile="/path/XC-BB.instprm",
 )
 
 # Check progress of Study tasks
@@ -68,7 +70,8 @@ client.ask_task_queue_status(study_id)
 
 ```Python
 from bbor_client import BBORClient
-client = BBORClient('your_username', 'your_password')
+
+client = BBORClient("your_username", "your_password")
 
 # Get a Study
 client.get_study(study_id)
@@ -80,32 +83,33 @@ client.find_studies()
 client.find_my_studies()
 
 # Get Studies where study_name matches a specified pattern
-pattern = '^hoge' # Use regular expression
-query = {'study_name': {'$regex': pattern}}
+pattern = "^hoge"  # Use regular expression
+query = {"study_name": {"$regex": pattern}}
 client.find_studies(query)
 
 # Get Studies of a specified structure model
 query = {
-  'samples': {
-    '$elemMatch': {
-      'phases': {
-        '$elemMatch': {'name': 'Y2O3'}
-      }
-    }
-  }
+    "samples": {
+        "$elemMatch": {
+            "phases": {
+                "$elemMatch": {"name": "Y2O3"},
+            },
+        },
+    },
 }
 client.find_studies(query)
 
 # Get Studies which started earlier than 3 days ago and later than 7 days ago
 from datetime import datetime, timedelta, timezone
+
 tz = timezone(timedelta(hours=9))
 now = datetime.now(tz=tz).astimezone(timezone.utc)
 threedaysago = now - timedelta(days=3)
 sevendaysago = now - timedelta(days=7)
 query = {
-    'start_at': {
-      '$lt': threedaysago.isoformat(),
-      '$gt': sevendaysago.isoformat(),
+    "start_at": {
+        "$lt": threedaysago.isoformat(),
+        "$gt": sevendaysago.isoformat(),
     }
 }
 client.find_studies(query)
