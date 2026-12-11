@@ -53,7 +53,6 @@ dependencies = [
     { name = "plotly" },
     { name = "pydantic" },
     { name = "pymongo" },
-    { name = "python-abc" },
     { name = "requests" },
 ]
 
@@ -88,7 +87,6 @@ requires-dist = [
     { name = "pycifrw", marker = "extra == 'gsas-ii'", specifier = ">=5.0.1" },
     { name = "pydantic", specifier = ">=2.11.7" },
     { name = "pymongo", specifier = ">=4.15.5" },
-    { name = "python-abc", specifier = ">=0.2.0" },
     { name = "requests", specifier = ">=2.32.4" },
     { name = "scipy", marker = "extra == 'gsas-ii'", specifier = ">=1.16.3" },
     { name = "xmltodict", marker = "extra == 'parsexml'", specifier = ">=0.14.2" },
@@ -1083,12 +1081,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/07/56/f013048ac4bc4c1d9
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0b/8b/6300fb80f858cda1c51ffa17075df5d846757081d11ab4aa35cef9e6258b/pytest-9.0.1-py3-none-any.whl", hash = "sha256:67be0030d194df2dfa7b556f2e56fb3c3315bd5c8822c6951162b92b32ce7dad", size = 373668, upload-time = "2025-11-12T13:05:07.379Z" },
 ]
-
-[[package]]
-name = "python-abc"
-version = "0.2.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/17/e3/5973ccea7302dfe994331e2824bfc8cc4e4c8ba7f0b9d1f16bcda5ef26a3/python-abc-0.2.0.tar.gz", hash = "sha256:90017d09fbac7bde4b64b2c7e1b5d22da9055b64b821d1a2b4dc805b450b251a", size = 7423, upload-time = "2022-06-26T21:36:06.156Z" }
 
 [[package]]
 name = "python-dateutil"

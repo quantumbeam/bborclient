@@ -19,7 +19,6 @@ A Python client library for the **[BBO-Reitveld](https://app.bborietveld.quantum
 - Dependencies (automatically installed):
   - `requests`
   - `pydantic`
-  - `python-abc`
   - `pandas` (optional, for getting Optuna data)
   - `parsexml` (optional, for parsing XML type measurement file)
 
