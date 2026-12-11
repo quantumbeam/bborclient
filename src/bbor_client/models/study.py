@@ -1,10 +1,12 @@
-from pydantic import Field, ConfigDict
 # from bson import DBRef
 from datetime import datetime, timedelta
-from typing import Literal, Annotated, Optional, Union, Any
-from .base import ClientModel, ObjectId, Link
-# from .constants import DIFFRACTION_BEAM_TYPES, DIFFRACTION_SAMPLE_TYPES, DIFFRACTION_METHODS, DIFFRACTION_GEOMETRIES, CRYSTAL_SYSTEMS, STUDY_STATUS
+from typing import Annotated, Any, Literal
 
+from pydantic import ConfigDict, Field
+
+from .base import ClientModel, Link, ObjectId
+
+# from .constants import DIFFRACTION_BEAM_TYPES, DIFFRACTION_SAMPLE_TYPES, DIFFRACTION_METHODS, DIFFRACTION_GEOMETRIES, CRYSTAL_SYSTEMS, STUDY_STATUS
 
 
 class TrialNum(ClientModel):
@@ -15,74 +17,85 @@ class TrialNum(ClientModel):
         arbitrary_types_allowed=True,
     )
 
+
 class BestTrial(ClientModel):
-    approach: Literal['lowestRwp']
+    approach: Literal["lowestRwp"]
     trial_num: int
     trial: Link
     Rwp: float
     GOF: float
     staled: bool = False
-    
+
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
     )
 
+
 class Instrument(ClientModel):
-    name: Optional[str] = None
-    type: Literal['desktop', 'standing', 'beamline', None] = None
-    catalog_id: Optional[str] = None
-    catalog_name: Optional[str] = None
-    beamline: Optional[str] = None
-    facility: Optional[str] = None
-    maker: Optional[str] = None
+    name: str | None = None
+    type: Literal["desktop", "standing", "beamline", None] = None
+    catalog_id: str | None = None
+    catalog_name: str | None = None
+    beamline: str | None = None
+    facility: str | None = None
+    maker: str | None = None
     attachment: list[str] = []
     tags: list[str] = []
 
+
 class BeamSpec(ClientModel):
-    type: Literal['x-ray', 'neutron']# .constants.DIFFRACTION_BEAM_TYPES
-    structure: Literal['continuous', 'pulse']# .constants.DIFFRACTION_BEAM_STRUCTURES
+    type: Literal["x-ray", "neutron"]  # .constants.DIFFRACTION_BEAM_TYPES
+    structure: Literal["continuous", "pulse"]  # .constants.DIFFRACTION_BEAM_STRUCTURES
     # source: Literal[*XRAY_SOURCES]|None = None # type: ignore
-    #NOTE: Target element is not included in a gpx object
-    wave_lengths: Union[list[float], float, None]
+    # NOTE: Target element is not included in a gpx object
+    wave_lengths: list[float] | float | None
+
 
 class DiffractionBase(ClientModel):
     # load_from_gpx: bool
     measurement_file: str
     instrument: Instrument
-    type: str = Field(pattern=r'[PS][XN][CT]-(BB|DS)') #e.g. 'PXC-BB'
-    sample_form: Literal['powder', 'single']
-    method: Literal['CW', 'TOF']
-    geometry: Literal['Bragg-Brentano', 'Debye-Scherrer']
+    type: str = Field(pattern=r"[PS][XN][CT]-(BB|DS)")  # e.g. 'PXC-BB'
+    sample_form: Literal["powder", "single"]
+    method: Literal["CW", "TOF"]
+    geometry: Literal["Bragg-Brentano", "Debye-Scherrer"]
     beam: BeamSpec
     bank: int
-    azimuth: Optional[float] = None
+    azimuth: float | None = None
     measurement_id: Any = None
 
+
 class BraggBrentano(DiffractionBase):
-    method: Literal['CW']
-    geometry: Literal['Bragg-Brentano']
+    method: Literal["CW"]
+    geometry: Literal["Bragg-Brentano"]
     gonio_radius: float
+
 
 class DebyeScherrer(DiffractionBase):
-    method: Literal['CW']
-    geometry: Literal['Debye-Scherrer']
+    method: Literal["CW"]
+    geometry: Literal["Debye-Scherrer"]
     gonio_radius: float
 
-MonochromaticBeam = Annotated[Union[BraggBrentano,DebyeScherrer], Field(discriminator='geometry')]
+
+MonochromaticBeam = Annotated[BraggBrentano | DebyeScherrer, Field(discriminator="geometry")]
+
 
 class TimeOfFlight(DiffractionBase):
-    method: Literal['TOF']
-    geometry: Literal['Debye-Scherrer']
+    method: Literal["TOF"]
+    geometry: Literal["Debye-Scherrer"]
     flight_path: float
     two_theta: float
 
-Diffraction = Annotated[Union[MonochromaticBeam,TimeOfFlight], Field(discriminator='method')]
+
+Diffraction = Annotated[MonochromaticBeam | TimeOfFlight, Field(discriminator="method")]
+
 
 class Phase(ClientModel):
     name: str
     space_group: str
-    crystal_system: Literal['cubic', 'tetragonal', 'orthorhombic', 'monoclinic', 'triclinic', 'hexagonal', 'trigonal']
-    formula: Optional[str] = None
+    crystal_system: Literal["cubic", "tetragonal", "orthorhombic", "monoclinic", "triclinic", "hexagonal", "trigonal"]
+    formula: str | None = None
+
 
 class Sample(ClientModel):
     phases: list[Phase]
@@ -98,26 +111,26 @@ class ResumableAttributes(ClientModel):
     n_startup_trials: int
     python_version: str
     optuna_version: str
-    gsas2_version: Union[str, list[str]]
+    gsas2_version: str | list[str]
 
 
 class Study(ClientModel):
-    id: ObjectId = Field(validation_alias='_id')
+    id: ObjectId = Field(validation_alias="_id")
     study_name: str
     user: Link
     group: Link
-    status: Literal['CREATED', 'QUEUING', 'COMPLETED', 'ARCHIVED']
+    status: Literal["CREATED", "QUEUING", "COMPLETED", "ARCHIVED"]
     trials: list[TrialNum]
     resumables: list[ResumableAttributes]
-    start_at: datetime #NOTE: Duplicated for searching the collection
+    start_at: datetime  # NOTE: Duplicated for searching the collection
     updated_at: datetime
     n_trials_total: int
     n_startup_trials: int
-    random_seed: Union[int, Literal['random'], None]
+    random_seed: int | Literal["random"] | None
     # random_seed_fix: int
-    sequence_version: Optional[str] = None
+    sequence_version: str | None = None
     # sequence_version_fix: str
-    sequence_kwargs: Optional[dict] = None
+    sequence_kwargs: dict | None = None
     num_sequence_steps: int = -1
     measurements: list[Diffraction]
     samples: list[Sample]

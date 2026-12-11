@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field, computed_field, ConfigDict
-from typing import TypeAlias, Annotated, DefaultDict
 from collections import defaultdict
 from enum import Enum
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 class QueueScope(BaseModel):
@@ -13,33 +14,38 @@ class QueueScope(BaseModel):
     @computed_field
     @property
     def total(self) -> int:
-        return sum((
-            self.highest,
-            self.high,
-            self.mid,
-            self.low,
-        ))
+        return sum(
+            (
+                self.highest,
+                self.high,
+                self.mid,
+                self.low,
+            )
+        )
 
 
 class AssignedMixin(BaseModel):
     assigned: int = 0
-    '''Number of tasks assigned to workers'''
+    """Number of tasks assigned to workers"""
 
     processing: int = 0
-    '''Number of tasks being processed'''
+    """Number of tasks being processed"""
+
 
 class FinishedMixin(BaseModel):
     success: int = 0
-    '''Number of tasks completed successfully'''
+    """Number of tasks completed successfully"""
 
     failure: int = 0
-    ''' Number of tasks failed'''
+    """ Number of tasks failed"""
 
     others: int = 0
-    '''Number of tasks in other states'''
+    """Number of tasks in other states"""
+
 
 class StudyIdMixin(BaseModel):
     id: str
+
 
 class UserScope(
     AssignedMixin,
@@ -48,36 +54,37 @@ class UserScope(
     @computed_field
     @property
     def total(self) -> int:
-        '''Number of tasks in all states'''
-        return sum((
-            # self.queued.total,
-            self.assigned,
-            self.processing,
-            self.success,
-            self.failure,
-            self.others,
-        ))
+        """Number of tasks in all states"""
+        return sum(
+            (
+                # self.queued.total,
+                self.assigned,
+                self.processing,
+                self.success,
+                self.failure,
+                self.others,
+            )
+        )
 
-class StudyScope(
-    UserScope,
-    StudyIdMixin
-):...
+
+class StudyScope(UserScope, StudyIdMixin): ...
 
 
 class WorkerStatus(Enum):
-    ON = 'on'
-    OFF = 'off'
-    UNKNOWN = 'unknown'
+    ON = "on"
+    OFF = "off"
+    UNKNOWN = "unknown"
 
 
-WorkerName: TypeAlias = str
+type WorkerName = str
+
 
 class WorkerScope(
     AssignedMixin,
     FinishedMixin,
 ):
     # name: str
-    description: str|None = None
+    description: str | None = None
     state: WorkerStatus = WorkerStatus.UNKNOWN
     # processes: int|None = None
 
@@ -88,17 +95,13 @@ class WorkerScope(
 
 class TaskAggregation(BaseModel):
     user: UserScope = Field(default_factory=UserScope)
-    '''Number of tasks belonging to a user in each task state'''
+    """Number of tasks belonging to a user in each task state"""
 
-    study: StudyScope|None = None
-    '''Number of tasks of a specified study in each task state'''
+    study: StudyScope | None = None
+    """Number of tasks of a specified study in each task state"""
 
     queues: QueueScope = Field(default_factory=QueueScope)
 
-    workers: DefaultDict[
-        WorkerName,
-        Annotated[WorkerScope, Field(default_factory=WorkerScope)]
-    ] = Field(default_factory=lambda: defaultdict(WorkerScope))
-
-
-
+    workers: defaultdict[WorkerName, Annotated[WorkerScope, Field(default_factory=WorkerScope)]] = Field(
+        default_factory=lambda: defaultdict(WorkerScope)
+    )
