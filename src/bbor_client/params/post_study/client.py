@@ -54,7 +54,7 @@ class RandomSeedInput(BaseModel):
     If not specified, a random number will be generated.
     '''
     random_seed: Annotated[int, RandomSeedConstraints] = Field(
-        default_factory = lambda _: random.randint(0, MAX_RANDOM_SEED-1),
+        default_factory = lambda _: random.randint(0, MAX_RANDOM_SEED-1),  # noqa: S311 a seed for Optuna, not for cryptography
     )
 
 
