@@ -2,6 +2,82 @@
 
 <!-- version list -->
 
+## v1.1.1 (2026-12-11)
+
+### Bug Fixes
+
+- Drop python-abc, an unrelated package mistaken for the standard library's abc
+  ([`9b7b4c5`](https://github.com/quantumbeam/bborclient/commit/9b7b4c5b216fb05d12ef36c4d85f557145db3f8e))
+
+- Make Uiso=True actually set atoms to isotropic in load_gpx
+  ([`863ff6d`](https://github.com/quantumbeam/bborclient/commit/863ff6df6c0fd122f7b5669816edf549b2bc45d7))
+
+- Raise clear exceptions instead of assert for bad input and missing data
+  ([`e0b186b`](https://github.com/quantumbeam/bborclient/commit/e0b186ba28b055757d45ddaa173b613f2fef7bdd))
+
+- Stop find_studies from changing its default query and the caller's dict
+  ([`34b31ef`](https://github.com/quantumbeam/bborclient/commit/34b31ef3732e2b1c741234b1fd71b79774948619))
+
+- Time out requests to the API (10 s to connect, 300 s to read by default)
+  ([`2129b06`](https://github.com/quantumbeam/bborclient/commit/2129b06fbac39c80b5dc6de65e3e596ff7f58831))
+
+- Warn when only one of username and password is given
+  ([`65d9436`](https://github.com/quantumbeam/bborclient/commit/65d943661ba746b54e9e23d307ca0dc95771878b))
+
+### Build System
+
+- Require Python 3.13 or later, the same as BBORview
+  ([`fcf1a6d`](https://github.com/quantumbeam/bborclient/commit/fcf1a6d6679c6553dab3244f22169c188285ce66))
+
+### Chores
+
+- Configure ruff with the same rules as BBORview
+  ([`e4dd38a`](https://github.com/quantumbeam/bborclient/commit/e4dd38a62e3474e7367c96bebba961635c492479))
+
+- Mark the random seed as not for cryptography (ruff S311)
+  ([`ca40f28`](https://github.com/quantumbeam/bborclient/commit/ca40f28b75ac7a5a1c68bd63ec3dbbf8fc12272c))
+
+- Share the VS Code setting that formats Python with ruff on save
+  ([`59bcb0c`](https://github.com/quantumbeam/bborclient/commit/59bcb0cc92da5daa4f9f1374b8baa29d89b8ebfa))
+
+- Skip the ruff formatting and safe-fix commits in git blame
+  ([`9ffbfe4`](https://github.com/quantumbeam/bborclient/commit/9ffbfe4c0a7b5b08e5cf198b7962afbc7f6757d3))
+
+### Code Style
+
+- Apply ruff's safe fixes (annotations, import order, unused imports, f-strings)
+  ([`d73f623`](https://github.com/quantumbeam/bborclient/commit/d73f62395e9b46256be2c6d8e277e72433f826e0))
+
+- Format the whole repository with ruff format
+  ([`862a0c5`](https://github.com/quantumbeam/bborclient/commit/862a0c59378dcbd618dcee4fba31fb71b46de9ad))
+
+### Continuous Integration
+
+- Pass the token as github_token and stop creating GitHub Releases
+  ([`ffc3b42`](https://github.com/quantumbeam/bborclient/commit/ffc3b42eab6be62af3ec7572ee78f5475d4c5924))
+
+- Pass the token to semantic-release as the github_token input
+  ([`9179f7d`](https://github.com/quantumbeam/bborclient/commit/9179f7dd52520cadca38162a2d9d9937ba91aea5))
+
+- Pin the lint workflow's actions to commit SHAs
+  ([`8a709f7`](https://github.com/quantumbeam/bborclient/commit/8a709f70d3db1ffbb937b1558373c9d4a978e543))
+
+- Pin the release workflow's actions to commit SHAs, raise checkout to v7 and drop the unused
+  id-token permission
+  ([`8ef8db5`](https://github.com/quantumbeam/bborclient/commit/8ef8db5961d8e6e33e7c3c7acf3c4dc504b68827))
+
+- Run ruff check and ruff format --check on pushes and pull requests
+  ([`9d867e4`](https://github.com/quantumbeam/bborclient/commit/9d867e4a69d401fd55d6cf2298fe8c5d3655b778))
+
+### Refactoring
+
+- Drop obs from StudyExists
+  ([`f81ed14`](https://github.com/quantumbeam/bborclient/commit/f81ed14115ba8f916fe9384b00f780b161e1a4b2))
+
+- Write type aliases with the type statement (ruff UP040)
+  ([`fcc3a34`](https://github.com/quantumbeam/bborclient/commit/fcc3a34593cf583e8194c977f6dfe2dae79c2d9f))
+
+
 ## v1.1.0 (2026-10-30)
 
 ### Bug Fixes
