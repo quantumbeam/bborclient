@@ -38,14 +38,15 @@ class BBORClient:
         self.seqlist = []
 
 
-        if username is not None and password is not None:
-            self.get_token(username, password)
-        elif username is not None and password is not None:
+        # Log in only when both username and password are given
+        self.token = None
+        if username is None and password is None:
+            return
+        if username is None or password is None:
             print('Both username and password are required for token generation')
             print('Token is not generated')
-            self.token = None
-        else:
-            self.token = None
+            return
+        self.get_token(username, password)
 
     def _send_api(
             self,
@@ -574,8 +575,8 @@ class BBORClient:
         return_dict: bool = False,
         return_response: bool = False,
     ) -> list[Study] | list[dict] | None | Response:
-        if scope=='account':
         query = dict(query or {})
+        if scope=='account':
             query |= {'user.$id': self.me.id} # type: ignore
         response = self._send_api(
             endpoint = '/studies',
