@@ -569,12 +569,13 @@ class BBORClient:
     @require_token
     def find_studies(
         self,
-        query: dict = {},
+        query: dict | None = None,
         scope: Literal['account', 'group'] = 'group',
         return_dict: bool = False,
         return_response: bool = False,
     ) -> list[Study] | list[dict] | None | Response:
         if scope=='account':
+        query = dict(query or {})
             query |= {'user.$id': self.me.id} # type: ignore
         response = self._send_api(
             endpoint = '/studies',
@@ -596,7 +597,7 @@ class BBORClient:
     @require_token
     def find_my_studies(
         self,
-        query: dict = {},
+        query: dict | None = None,
         return_dict: bool = False,
         return_response: bool = False,
     ) -> list[Study] | list[dict] | None | Response:
@@ -683,14 +684,14 @@ class BBORClient:
     @require_token
     def find_trials(
         self,
-        query: dict = {},
+        query: dict | None = None,
         return_dict: bool = False,
         return_response: bool = False,
     ) -> list[Trial] | list[dict] | None | Response:
         response = self._send_api(
             endpoint = '/trials',
             method = 'post',
-            json = query,
+            json = query or {},
             authorization = True,
         )
         if response.status_code==200:
@@ -773,14 +774,14 @@ class BBORClient:
     @require_token
     def find_refines(
         self,
-        query: dict = {},
+        query: dict | None = None,
         return_dict: bool = False,
         return_response: bool = False,
     ) -> list[Refine] | list[dict] | None | Response:
         response = self._send_api(
             endpoint = '/refines',
             method = 'post',
-            json = query,
+            json = query or {},
             authorization = True,
         )
         if response.status_code==200:
