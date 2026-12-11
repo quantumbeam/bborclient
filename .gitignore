@@ -9,8 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
-# VSCode files
-.vscode/
+# VSCode files, except the shared settings (format with ruff on save)
+.vscode/*
+!.vscode/settings.json
 
 # temporary files
 .temp.gpx
