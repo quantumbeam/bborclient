@@ -25,9 +25,13 @@ class BBORClient:
             username: str | None = None,
             password: str | None = None,
             server: Literal['mdx', 'local', 'docker'] | str = 'mdx',
+            timeout: tuple[float, float] = (10, 300),
     ):
         # Initialization
         self.server = server
+        # (connect, read) seconds for every request: give up on an unreachable server after 10 s,
+        # and on a reply that stalls for 300 s (long enough for large uploads and results)
+        self.timeout = timeout
         self.history: list = []
         self.prmlist = []
         self.ciflist = []
@@ -65,13 +69,13 @@ class BBORClient:
             else:
                 header = {'Authorization': f'Bearer {self.token}'}
         if method=='get':
-            response = requests.get(url, params=params, files=files, headers=header, verify=VERIFY_CERT)
+            response = requests.get(url, params=params, files=files, headers=header, verify=VERIFY_CERT, timeout=self.timeout)
         elif method=='post':
-            response = requests.post(url, params=params, data=data, json=json, files=files, headers=header, verify=VERIFY_CERT)
+            response = requests.post(url, params=params, data=data, json=json, files=files, headers=header, verify=VERIFY_CERT, timeout=self.timeout)
         elif method=='delete':
-            response = requests.delete(url, data=data, params=params, files=files, headers=header, verify=VERIFY_CERT)
+            response = requests.delete(url, data=data, params=params, files=files, headers=header, verify=VERIFY_CERT, timeout=self.timeout)
         elif method=='put':
-            response = requests.put(url, data=data, params=params, files=files, headers=header, verify=VERIFY_CERT)
+            response = requests.put(url, data=data, params=params, files=files, headers=header, verify=VERIFY_CERT, timeout=self.timeout)
         return response
 
     ### Update instance parameters ###
