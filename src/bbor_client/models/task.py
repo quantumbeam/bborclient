@@ -1,6 +1,6 @@
 from collections import defaultdict
 from enum import Enum
-from typing import Annotated, TypeAlias
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
@@ -71,7 +71,7 @@ class WorkerStatus(Enum):
     UNKNOWN = 'unknown'
 
 
-WorkerName: TypeAlias = str
+type WorkerName = str
 
 class WorkerScope(
     AssignedMixin,

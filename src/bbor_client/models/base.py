@@ -1,5 +1,5 @@
 from os import linesep as br
-from typing import TYPE_CHECKING, Annotated, Any, TypeAlias
+from typing import TYPE_CHECKING, Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, PlainSerializer
 
@@ -73,8 +73,8 @@ class DBRef_(ClientModel):
 if TYPE_CHECKING:
     from bson import DBRef
     from bunnet import PydanticObjectId
-    ObjectId: TypeAlias = 'PydanticObjectId | str'
-    Link: TypeAlias = 'DBRef | DBRef_'
+    type ObjectId = PydanticObjectId | str
+    type Link = DBRef | DBRef_
 else:
     try:
         from bson import DBRef
