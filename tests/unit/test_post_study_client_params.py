@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from bbor_client.params.post_study.client import CIFFileInput, SequenceInput
+from bbor_client.params.post_study.client import CIFFileInput, PostStudyClientParams, SequenceInput
 
 
 @pytest.fixture
@@ -25,3 +25,8 @@ def test_sequence_is_required():
 
 def test_sequence_is_kept_as_given():
     assert SequenceInput(sequence="PXCB5").sequence == "PXCB5"
+
+
+def test_posting_can_ask_to_recreate_the_study():
+    # Passed on to the server in the model's dump; a parameter the model lacks would be dropped silently
+    assert PostStudyClientParams.model_fields["initialize_study"].default is False

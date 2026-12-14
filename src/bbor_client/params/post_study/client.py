@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, FilePath, field_validator, model_validato
 
 from ...conf import DEFAULT_N_TRIALS_TOTAL, MAX_RANDOM_SEED
 from .server import (
+    DuplicateStudyControl,
     MeasurementConditions,
     RandomSeedConstraints,
     StudyNameConstraints,
@@ -214,7 +215,7 @@ class PostStudyClientParams(
     RandomSeedInput,
     InputFilesInput,
     SequenceInput,
-    # DuplicateStudyControl,
+    DuplicateStudyControl,
     Tags,
     MeasurementConditions,
 ):
