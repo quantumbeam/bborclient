@@ -20,6 +20,14 @@ from .parsers import selector
 from .util import api_url, require_token, validate_id
 
 
+def optuna_table_json(response: Response) -> str:
+    """The trials table of GET /study/{name}/optunadf as JSON text.
+    Servers before 2026-12 sent the table's JSON as a JSON string (encoded twice), later ones send it as is.
+    """
+    body = response.json()
+    return body if isinstance(body, str) else response.text
+
+
 def present_files(filenames: list[str] | str, on_server: list[str], ignore_absent_files: bool) -> list[str]:
     """The names among filenames that are in on_server. An absent one is skipped with a message,
     or raises ValueError if ignore_absent_files is False."""
@@ -638,12 +646,11 @@ class BBORClient:
             authorization=True,
         )
         if response.status_code == 200:
-            json_received = response.content.decode()
-            json_return = json_received.replace('\\"', '"')[1:-1]
+            table_json = optuna_table_json(response)
             if return_json:
-                return json_return
+                return table_json
             else:
-                return pd.read_json(StringIO(json_return))
+                return pd.read_json(StringIO(table_json))
         else:
             print("Request failed")
             print(f"{response.status_code}: {response.content.decode()}")
