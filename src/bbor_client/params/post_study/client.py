@@ -194,7 +194,7 @@ class SequenceInput(BaseModel):
 
     """
 
-    sequence: str = "latest"
+    sequence: str
     # sequence: Optional[str] = None
     # sequencefile: Optional[FilePath] = Field(None, exclude=True)
     # sequence_args: Optional[dict] = None
