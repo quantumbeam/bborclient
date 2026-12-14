@@ -147,7 +147,7 @@ class BBORClient:
         if update_seqlist:
             _ = self.get_sequence_list()
 
-    ### Accont managements ###
+    ### Account management ###
     def get_token(
         self,
         username: str,
@@ -155,7 +155,7 @@ class BBORClient:
         return_response: bool = False,
     ) -> Response | None:
         """
-        Get a token from the server. Also, get me, prmlist, ciflist.
+        Get a token from the server. Also, get me, prmlist, ciflist and seqlist.
         """
         response = self._send_api(
             endpoint="/token",
@@ -548,7 +548,7 @@ class BBORClient:
             print(response.json())
         else:
             print("Request failed")
-            print("f{response.status_code}: {response.content.decode()}")
+            print(f"{response.status_code}: {response.content.decode()}")
         if return_response:
             return response
 

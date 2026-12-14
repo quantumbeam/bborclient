@@ -35,7 +35,7 @@ class ConstrainableFloat(RefinableFloat):
 
 class RefinableFloatList(ClientModel):
     values: list[float]
-    # sigs: list[float] = [] #INFO: modified because sigs are ofter nulls
+    # sigs: list[float] = [] #INFO: modified because sigs are often nulls
     sigs: list[float | None] = []
     refine: bool = False
 
@@ -70,7 +70,7 @@ class SampleParametersDebyeScherrer(SampleParametersBase):
         alias="Absorption",
     )
     r"""
-    Absorption (attenuation or transimission) correction factor.  
+    Absorption (attenuation or transmission) correction factor.  
     This parameter assumes a cylindrical sample form and is therefore only valid for the Debye-Scherrer geometry.  
     In GSAS-II, a numerically approximated formula is used.  
     For the exact expression, refer to \[1\] or \[2\].
@@ -102,10 +102,10 @@ class SampleParametersDebyeScherrerCW(SampleParametersDebyeScherrer):
         alias="DisplaceX",
     )
     r"""
-    Peak shift due to sample displacement  .  
-    The correction is give by  
+    Peak shift due to sample displacement.
+    The correction is given by
     $\displaystyle
-    \Delta 2\theta = -\frac{360}{2\pi \mathrm{R_g}}(\mathrm{s_x}\cos 2\theta + \mathrm{s_y}\sin 2\theta))
+    \Delta 2\theta = -\frac{360}{2\pi \mathrm{R_g}}(\mathrm{s_x}\cos 2\theta + \mathrm{s_y}\sin 2\theta)
     $,  
     where $\mathrm{s_x}$ and $\mathrm{s_y}$ are the sample displacements in mm  
     perpendicular and parallel to the incident beam direction, respectively,  
@@ -119,10 +119,10 @@ class SampleParametersDebyeScherrerCW(SampleParametersDebyeScherrer):
         alias="DisplaceY",
     )
     r"""
-    Peak shift due to sample displacement  .  
-    The correction is give by  
+    Peak shift due to sample displacement.
+    The correction is given by
     $\displaystyle
-    \Delta 2\theta = -\frac{360}{2\pi \mathrm{R_g}}(\mathrm{s_x}\cos 2\theta + \mathrm{s_y}\sin 2\theta))
+    \Delta 2\theta = -\frac{360}{2\pi \mathrm{R_g}}(\mathrm{s_x}\cos 2\theta + \mathrm{s_y}\sin 2\theta)
     $,  
     where $\mathrm{s_x}$ and $\mathrm{s_y}$ are the sample displacements in mm  
     perpendicular and parallel to the incident beam direction, respectively,  
@@ -261,12 +261,12 @@ class InstrumentParametersPowderCW(InstrumentParametersBase):
     Polarization correction for the intensity.  
     The factor is given by  
     $\{(1-P)\cos^2\phi_\mathrm{az} + P\sin^2\phi_\mathrm{az}\}\cos^22\theta + (1-P)\sin^2\phi_\mathrm{az} + P\cos^2\phi_\mathrm{az}$,  
-    where $P$ is the fraction of the electric field porlarization of an incident X-ray  
+    where $P$ is the fraction of the electric field polarization of an incident X-ray  
     and $\phi_\mathrm{az}$ is the azimuthal angle in the Debye-Scherrer ring  
     ($\phi_\mathrm{az}=0$ at the direction normal to the polarization plane).  
     For an unpolarized beam, $P=0.5$.  
-    For a sychrotron X-ray, $P$ generally ranges from $0.8$ to $1$  
-    when considering the polarization direction in the orbital plane of the sychrotron.  
+    For a synchrotron X-ray, $P$ generally ranges from $0.8$ to $1$
+    when considering the polarization direction in the orbital plane of the synchrotron.  
     [L.V. Azaroff, Acta Cryst. **8**, 701 (1955)](https://doi.org/10.1107/S0365110X55002156)  
     [R.B. Von Dreele and W. Xu, J. Appl. Cryst. **53**, 1559 (2020)](https://doi.org/10.1107/S1600576720014132)
     """
@@ -343,7 +343,7 @@ class InstrumentParametersTOF(InstrumentParametersBase):
     alpha: RefinableFloat
     r"""
     $\alpha_1$ of $\alpha = \alpha_1/d$,  
-    where $\alpha$ represents the exponetial rise of an asymmetric peak in the *double exponetial pseudo-Voigt convolution function*.  
+    where $\alpha$ represents the exponential rise of an asymmetric peak in the *double exponential pseudo-Voigt convolution function*.  
     It appears to be a convolution between the pseudo-Voigt  
     and a pair of $\exp(\alpha\tau)$ for the shorter side and $\exp(-\beta\tau)$ for the longer side of a peak profile, where $\tau$ is the flight time.  
     [A. Huq *et al.*, J. Appl. Cryst. **52**, 1189 (2019)](https://doi.org/10.1107/S160057671901121X)  

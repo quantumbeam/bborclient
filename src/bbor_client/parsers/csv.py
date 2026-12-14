@@ -14,7 +14,7 @@ DPATTERN = re.compile(rf"^{SEP}*{NUMERIC}(?:({SEP}+){NUMERIC})+{SEP}*$")
 # Not match '123' Requires at least two numeric columns
 # Not match '123,' Blanks NOT allowed with two columns
 # Can match '123,, 456' Blanks ARE allowed with more than three columns
-# match.group(1) returns the final seperator characters of the line
+# match.group(1) returns the final separator characters of the line
 
 
 # Minimum number of lines that must match the pattern to detect the start of the main part

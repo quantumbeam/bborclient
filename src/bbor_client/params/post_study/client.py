@@ -190,7 +190,7 @@ class SequenceInput(BaseModel):
     """
     Specify a BBO-Rietveld sequence by either a sequence name or a sequence file.
 
-    When specifying by name, you have to choose from the list which can be seen by client.sequence_list.
+    When specifying by name, you have to choose from the list which can be seen by client.seqlist.
 
     """
 

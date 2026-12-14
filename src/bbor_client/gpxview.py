@@ -124,7 +124,7 @@ def reflection_df(
             "ExtP",
         )
     else:
-        raise ValueError(f"len({reflist[0]})=")
+        raise ValueError(f"Unexpected reflection list: {len(reflist[0])} columns, neither CW (15) nor TOF (18)")
     df = pd.DataFrame(
         data=reflist,
         columns=columns,

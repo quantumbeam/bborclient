@@ -11,6 +11,7 @@ from ...conf import (
     MAX_N_TRIALS_TOTAL,
     MAX_RANDOM_SEED,
     MAX_STUDY_NAME_LENGTH,
+    MB,
     MIN_STUDY_NAME_LENGTH,
 )
 from ...util import get_file_size_from_binaryio
@@ -76,7 +77,7 @@ class GPXFile(BaseModel):
         if binaryio is not None:
             size = get_file_size_from_binaryio(binaryio)
             if size > MAX_FILE_SIZE:
-                raise ValueError(f"GPX file size exceeds maximum limit of {MAX_FILE_SIZE} MB")
+                raise ValueError(f"GPX file size exceeds maximum limit of {MAX_FILE_SIZE // MB} MB")
         return binaryio
 
     @model_validator(mode="after")
@@ -100,7 +101,7 @@ class MeasurementFile(BaseModel):
         if binaryio is not None:
             size = get_file_size_from_binaryio(binaryio)
             if size > MAX_MEAS_FILESIZE:
-                raise ValueError(f"Measurement file size exceeds maximum limit of {MAX_MEAS_FILESIZE} MB")
+                raise ValueError(f"Measurement file size exceeds maximum limit of {MAX_MEAS_FILESIZE // MB} MB")
         return binaryio
 
     @model_validator(mode="after")
