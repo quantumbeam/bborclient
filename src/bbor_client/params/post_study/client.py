@@ -116,7 +116,7 @@ class CIFFileInput(BaseModel):
 
     @field_validator("ciffiles", mode="before")
     def ensure_ciffiles_list(cls, ciffiles):
-        if isinstance(ciffiles, Path):
+        if isinstance(ciffiles, (str, Path)):
             return [ciffiles]
         else:
             return ciffiles
