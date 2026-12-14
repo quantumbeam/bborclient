@@ -1,12 +1,12 @@
 
-# BBO-Reitveld Python Client
+# BBO-Rietveld Python Client
 
-A Python client library for the **[BBO-Reitveld](https://app.bborietveld.quantumbeam.org)**—a server designed to automate Rietveld analysis of powder X-ray diffraction (XRD) measurement data. This client offers a programmatic interface for synchronous communication with the server, allowing users to submit analysis jobs, monitor their progress, and retrieve results through code.
+A Python client library for the **[BBO-Rietveld](https://app.bborietveld.quantumbeam.org)**—a server designed to automate Rietveld analysis of powder X-ray diffraction (XRD) measurement data. This client offers a programmatic interface for synchronous communication with the server, allowing users to submit analysis jobs, monitor their progress, and retrieve results through code.
 
 
 ## ✨ Features
 
-- Submit analysis tasks to the server for automated Reitveld refinements
+- Submit analysis tasks to the server for automated Rietveld refinements
 - Download analysis results
 - Create new user accounts
 
@@ -59,10 +59,12 @@ client.post_bborietveld_study_task(
     measurementfile="/path/xrd_data.csv",
     ciffiles="/path/NaCl.cif",
     prmfile="/path/XC-BB.instprm",
+    sequence="PXCB5",  # one of your group's sequences: client.seqlist
 )
 
 # Check progress of Study tasks
-client.ask_task_queue_status(study_id)
+study_id = client.history[-1]  # the ID of the Study just posted
+client.ask_task_status(study_id)
 ```
 
 #### Get results of analyses
@@ -114,7 +116,7 @@ query = {
 client.find_studies(query)
 
 # Get a Trial
-client.get_study(trial_id)
+client.get_trial(trial_id)
 
 # Get all Trials of your group
 client.find_trials()
