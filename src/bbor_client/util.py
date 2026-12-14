@@ -1,3 +1,4 @@
+import functools
 import re
 from typing import BinaryIO
 
@@ -39,6 +40,7 @@ def api_url(server: str) -> str:
 
 
 def require_token(func):
+    @functools.wraps(func)
     def wrapper(self, *args, **kwargs):
         if self.token:
             return func(self, *args, **kwargs)
