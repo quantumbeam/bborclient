@@ -26,6 +26,11 @@ TrialNumberConstraints = Field(
     gt=0,
     lt=MAX_N_TRIALS_TOTAL,
 )
+# 0 starts the TPE sampling from the first trial, as in Optuna's TPESampler(n_startup_trials=0).
+StartupTrialNumberConstraints = Field(
+    ge=0,
+    lt=MAX_N_TRIALS_TOTAL,
+)
 RandomSeedConstraints = Field(
     ge=0,
     lt=MAX_RANDOM_SEED,
@@ -48,7 +53,7 @@ class TrialNumbers(BaseModel):
     """
 
     n_trials_total: Annotated[int, TrialNumberConstraints] = DEFAULT_N_TRIALS_TOTAL
-    n_startup_trials: Annotated[int, TrialNumberConstraints]  # Additional validation below
+    n_startup_trials: Annotated[int, StartupTrialNumberConstraints]  # Additional validation below
 
     @model_validator(mode="after")
     def validate_n_startup_trials(self):
@@ -125,7 +130,7 @@ class PRMFile(BaseModel):
 
 
 class CIFFile(BaseModel):
-    cif_filenames: list[Annotated[str, FileNameConstraints]] | None = None
+    cif_filenames: Annotated[list[Annotated[str, FileNameConstraints]], Field(min_length=1)] | None = None
     cif_file_list: ClassVar[list[str]] = []  # Dynamically populated at runtime
 
     @field_validator("cif_filenames", mode="after")

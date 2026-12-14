@@ -73,6 +73,7 @@ class TestTrialNumbers:
         "n_trials_total, n_startup_trials",
         [
             (200, 10),
+            (200, 0),
             (1, 1),
             (MAX_N_TRIALS_TOTAL - 1, MAX_N_TRIALS_TOTAL - 1),
         ],
@@ -85,7 +86,9 @@ class TestTrialNumbers:
         [
             (0, 1, ("n_trials_total",)),
             (MAX_N_TRIALS_TOTAL, 1, ("n_trials_total",)),
-            (200, 0, ("n_startup_trials",)),
+            (10.5, 1, ("n_trials_total",)),
+            (200, -1, ("n_startup_trials",)),
+            (200, None, ("n_startup_trials",)),
             (200, 201, ()),
         ],
     )
@@ -191,3 +194,13 @@ class TestInputFiles:
         with pytest.raises(ValidationError) as excinfo:
             InputFiles(**params)
         assert error_locations(excinfo) == [()]
+
+    def test_empty_cif_list_rejected(self):
+        with pytest.raises(ValidationError) as excinfo:
+            InputFiles(
+                measurement_filecontent=file_of_size(10),
+                measurement_filename="sample.csv",
+                prm_filename="sample.instprm",
+                cif_filenames=[],
+            )
+        assert error_locations(excinfo) == [("cif_filenames",)]
