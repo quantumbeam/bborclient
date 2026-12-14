@@ -83,40 +83,27 @@ class BBORClient:
         header: dict | None = None,
         authorization: bool = False,
     ) -> Response:
+        if method not in ("get", "post", "delete", "put"):
+            raise ValueError(f"Unsupported HTTP method: {method!r}")
         if not endpoint.startswith("/"):
             endpoint = "/" + endpoint
         url = api_url(self.server) + endpoint
+        headers = dict(header or {})
         if authorization:
             if self.token is None:
                 raise ValueError("Token is empty")
-            if header:
-                header.update({"Authorization": f"Bearer {self.token}"})
-            else:
-                header = {"Authorization": f"Bearer {self.token}"}
-        if method == "get":
-            response = requests.get(
-                url, params=params, files=files, headers=header, verify=VERIFY_CERT, timeout=self.timeout
-            )
-        elif method == "post":
-            response = requests.post(
-                url,
-                params=params,
-                data=data,
-                json=json,
-                files=files,
-                headers=header,
-                verify=VERIFY_CERT,
-                timeout=self.timeout,
-            )
-        elif method == "delete":
-            response = requests.delete(
-                url, data=data, params=params, files=files, headers=header, verify=VERIFY_CERT, timeout=self.timeout
-            )
-        elif method == "put":
-            response = requests.put(
-                url, data=data, params=params, files=files, headers=header, verify=VERIFY_CERT, timeout=self.timeout
-            )
-        return response
+            headers["Authorization"] = f"Bearer {self.token}"
+        return requests.request(
+            method.upper(),
+            url,
+            params=params,
+            data=data,
+            json=json,
+            files=files,
+            headers=headers,
+            verify=VERIFY_CERT,
+            timeout=self.timeout,
+        )
 
     ### Update instance parameters ###
     @require_token
