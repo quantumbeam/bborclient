@@ -151,7 +151,7 @@ class SampleParametersBraggBrentano(SampleParametersBase):
 
     transparency: RefinableFloat = Field(
         # serialization_alias='Transparency',
-        alias="Shift",
+        alias="Transparency",
     )
     r"""
     Peak shift caused by penetration of the beam into the sample.  
