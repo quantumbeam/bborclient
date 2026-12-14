@@ -237,7 +237,7 @@ class BBORClient:
         file = Path(file)
         if not file.is_file():
             raise FileNotFoundError(f"{file} is not a file")
-        with file.open(mode="r+b") as f:
+        with file.open(mode="rb") as f:
             response = self._send_api(
                 endpoint="file/prm",
                 method="post",
@@ -305,7 +305,7 @@ class BBORClient:
         file = Path(file)
         if not file.is_file():
             raise FileNotFoundError(f"{file} is not a file")
-        with file.open(mode="r+b") as f:
+        with file.open(mode="rb") as f:
             response = self._send_api(
                 endpoint="file/cif",
                 method="post",
