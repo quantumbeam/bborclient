@@ -752,7 +752,8 @@ class BBORClient:
         if study is None:
             # print(f'Study "{study_id}" not found')
             return None
-        best_trial_ids = [best.trial.id for best in study.best_trials]
+        # With bunnet installed the link's id is an ObjectId, which validate_id can't take
+        best_trial_ids = [str(best.trial.id) for best in study.best_trials]
         trials = []
         for id in best_trial_ids:
             trial = self.get_trial(id, return_dict=return_dict)
