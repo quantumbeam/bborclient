@@ -19,6 +19,22 @@ from .parsers import selector
 from .util import api_url, require_token, validate_id
 
 
+def present_files(filenames: list[str] | str, on_server: list[str], ignore_absent_files: bool) -> list[str]:
+    """The names among filenames that are in on_server. An absent one is skipped with a message,
+    or raises ValueError if ignore_absent_files is False."""
+    if isinstance(filenames, str):
+        filenames = [filenames]
+    present = []
+    for file in filenames:
+        if file in on_server:
+            present.append(file)
+        elif ignore_absent_files:
+            print(f"{file} not found in the server. Skipped.")
+        else:
+            raise ValueError(f"{file} not found in the server")
+    return present
+
+
 class BBORClient:
     def __init__(
         self,
@@ -242,15 +258,9 @@ class BBORClient:
         ignore_absent_files: bool = True,
         return_response: bool = False,
     ):
-        if isinstance(filenames, str):
-            filenames = [filenames]
-        for file in filenames:
-            if file not in self.prmlist:
-                if ignore_absent_files:
-                    print(f"{file} not found in the server. Skipped.")
-                    continue
-                else:
-                    raise ValueError(f"{file} not found in the server")
+        filenames = present_files(filenames, self.prmlist, ignore_absent_files)
+        if not filenames:
+            return None
         response = self._send_api(
             endpoint="file/prm",
             method="delete",
@@ -316,15 +326,9 @@ class BBORClient:
         ignore_absent_files: bool = True,
         return_response: bool = False,
     ):
-        if isinstance(filenames, str):
-            filenames = [filenames]
-        for file in filenames:
-            if file not in self.prmlist:
-                if ignore_absent_files:
-                    print(f"{file} not found in the server. Skipped.")
-                    continue
-                else:
-                    raise ValueError(f"{file} not found in the server")
+        filenames = present_files(filenames, self.ciflist, ignore_absent_files)
+        if not filenames:
+            return None
         response = self._send_api(
             endpoint="file/cif",
             method="delete",
