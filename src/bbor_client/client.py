@@ -2,6 +2,7 @@ import json
 from io import StringIO
 from pathlib import Path
 from typing import Literal
+from urllib.parse import quote
 
 import pandas as pd
 import requests
@@ -632,7 +633,7 @@ class BBORClient:
         return_response: bool = False,
     ) -> pd.DataFrame | str | None | Response:
         response = self._send_api(
-            endpoint=f"/study/{study_name}/optunadf",
+            endpoint=f"/study/{quote(study_name, safe='')}/optunadf",
             method="get",
             authorization=True,
         )
