@@ -2,3 +2,5 @@
 d73f62395e9b46256be2c6d8e277e72433f826e0
 # ruff format applied to the whole repository
 862a0c59378dcbd618dcee4fba31fb71b46de9ad
+# ruff format applied again at 100 columns
+3d680f2d1465a48a72826c99576e76edcdcaf399
