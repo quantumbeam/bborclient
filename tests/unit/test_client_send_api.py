@@ -1,7 +1,9 @@
 import pytest
 import requests
 
+import bbor_client
 from bbor_client import BBORClient
+from bbor_client._version import USER_AGENT
 
 
 @pytest.fixture
@@ -27,7 +29,7 @@ def test_each_method_is_sent_with_its_arguments(client, sent, method):
     assert sent_method == method.upper()
     assert url == "http://api.example.org/study"
     assert kwargs["params"] == {"a": 1}
-    assert kwargs["headers"] == {"Authorization": "Bearer test-token"}
+    assert kwargs["headers"]["Authorization"] == "Bearer test-token"
     assert kwargs["timeout"] == client.timeout
 
 
@@ -41,4 +43,22 @@ def test_the_callers_headers_are_left_as_they_were(client, sent):
     header = {"X-Test": "1"}
     client._send_api("study", header=header, authorization=True)
     assert header == {"X-Test": "1"}
-    assert sent[0][2]["headers"] == {"X-Test": "1", "Authorization": "Bearer test-token"}
+    assert sent[0][2]["headers"] == {
+        "X-Test": "1",
+        "Authorization": "Bearer test-token",
+        "User-Agent": USER_AGENT,
+    }
+
+
+def test_every_request_names_the_client_version(client, sent):
+    client._send_api("study")
+    user_agent = sent[0][2]["headers"]["User-Agent"]
+    assert user_agent.startswith(f"bborclient/{bbor_client.__version__} ")
+
+
+@pytest.mark.parametrize("name", ["User-Agent", "user-agent"])
+def test_a_user_agent_from_the_caller_is_kept(client, sent, name):
+    client._send_api("study", header={name: "my-script/1.0"})
+    headers = sent[0][2]["headers"]
+    assert headers["User-Agent"] == "my-script/1.0"
+    assert len(headers) == 1

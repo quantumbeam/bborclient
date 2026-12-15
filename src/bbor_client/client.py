@@ -8,7 +8,9 @@ import pandas as pd
 import requests
 from pydantic import FilePath
 from requests.models import Response
+from requests.structures import CaseInsensitiveDict
 
+from ._version import USER_AGENT
 from .conf import VERIFY_CERT
 from .models.study import Study
 from .models.task import TaskAggregation
@@ -90,7 +92,8 @@ class BBORClient:
         if not endpoint.startswith("/"):
             endpoint = "/" + endpoint
         url = api_url(self.server) + endpoint
-        headers = dict(header or {})
+        headers = CaseInsensitiveDict(header or {})
+        headers.setdefault("User-Agent", USER_AGENT)
         if authorization:
             if self.token is None:
                 raise ValueError("Token is empty")
