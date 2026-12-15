@@ -42,7 +42,7 @@ dev = [
 # (e.g. `uv tool install ruff==<required-version>`); any other version refuses to run.
 [tool.ruff]
 required-version = "==0.17.6"
-line-length = 120
+line-length = 100
 src = ["src"]
 
 [tool.ruff.lint]
