@@ -8,7 +8,7 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # Pushes the version commit and tag to main, so its actions are pinned to commits:
+    # Pushes the version commit and tag to main and dev, so its actions are pinned to commits:
     # a tag can be moved, and the job runs whatever commit it points to, with write access.
     permissions:
       contents: write
@@ -21,9 +21,30 @@ jobs:
         run:
           git reset --hard ${{ github.sha }}
       - name: Run Semantic Release
+        id: release
         # Same version as python-semantic-release in uv.lock (the dev group)
         uses: python-semantic-release/python-semantic-release@02f2a5c74dbb6aa2989f10fc4af12cd8e6bf025f # v10.5.2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           vcs_release: "false"
+      # dev gets the version commit too, so what is installed from dev reports the latest release
+      # as its version, and the version line never conflicts when dev is next merged into main
+      - name: Merge the release into dev
+        if: steps.release.outputs.released == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          git fetch origin dev
+          git checkout -B dev origin/dev
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            merge --no-edit "$TAG"
+          git push origin dev
+      - name: Notify Slack of the failure
+        if: failure()
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_COLOR: danger
+          SLACK_MESSAGE: "${{ github.repository }} release failed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
