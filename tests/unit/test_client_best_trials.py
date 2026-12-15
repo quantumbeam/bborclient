@@ -18,7 +18,9 @@ def test_get_best_trials_passes_the_trial_id_as_a_string(monkeypatch):
     study = SimpleNamespace(best_trials=[SimpleNamespace(trial=SimpleNamespace(id=ObjectIdLike()))])
     asked = []
     monkeypatch.setattr(client, "get_study", lambda study_id: study)
-    monkeypatch.setattr(client, "get_trial", lambda id, return_dict=False: asked.append(id) or {"id": id})
+    monkeypatch.setattr(
+        client, "get_trial", lambda id, return_dict=False: asked.append(id) or {"id": id}
+    )
 
     trials = client.get_best_trials("6b1f7a3a10029c5f49a8496e")
 

@@ -1,7 +1,14 @@
 from io import BufferedReader
 from typing import Annotated, BinaryIO, ClassVar
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from ...conf import (
     DEFAULT_N_TRIALS_TOTAL,
@@ -106,7 +113,9 @@ class MeasurementFile(BaseModel):
         if binaryio is not None:
             size = get_file_size_from_binaryio(binaryio)
             if size > MAX_MEAS_FILESIZE:
-                raise ValueError(f"Measurement file size exceeds maximum limit of {MAX_MEAS_FILESIZE // MB} MB")
+                raise ValueError(
+                    f"Measurement file size exceeds maximum limit of {MAX_MEAS_FILESIZE // MB} MB"
+                )
         return binaryio
 
     @model_validator(mode="after")
@@ -125,12 +134,16 @@ class PRMFile(BaseModel):
     @field_validator("prm_filename", mode="after")
     def check_if_prm_file_exists_on_server(cls, filename):
         if filename is not None and filename not in cls.prm_file_list:
-            raise ValueError(f"{filename} does not exist on the server. You need to upload it first.")
+            raise ValueError(
+                f"{filename} does not exist on the server. You need to upload it first."
+            )
         return filename
 
 
 class CIFFile(BaseModel):
-    cif_filenames: Annotated[list[Annotated[str, FileNameConstraints]], Field(min_length=1)] | None = None
+    cif_filenames: (
+        Annotated[list[Annotated[str, FileNameConstraints]], Field(min_length=1)] | None
+    ) = None
     cif_file_list: ClassVar[list[str]] = []  # Dynamically populated at runtime
 
     @field_validator("cif_filenames", mode="after")
@@ -139,7 +152,9 @@ class CIFFile(BaseModel):
             return filenames
         for filename in filenames:
             if filename not in cls.cif_file_list:
-                raise ValueError(f"{filename} does not exist on the server. You need to upload it first.")
+                raise ValueError(
+                    f"{filename} does not exist on the server. You need to upload it first."
+                )
         return filenames
 
 
@@ -169,9 +184,13 @@ class InputFiles(
                 raise ValueError("cif_files is required when measurement_file is specified.")
         else:  # gpx_file specified
             if prm_present:
-                raise ValueError("Exclusive parameters set. prm_file not required when gpx_file is specified")
+                raise ValueError(
+                    "Exclusive parameters set. prm_file not required when gpx_file is specified"
+                )
             if cif_present:
-                raise ValueError("Exclusive parameters set. cif_files not required when gpx_file is specified")
+                raise ValueError(
+                    "Exclusive parameters set. cif_files not required when gpx_file is specified"
+                )
         return self
 
 
@@ -183,7 +202,9 @@ class Sequence(BaseModel):
     @field_validator("sequence", mode="after")
     def check_if_sequence_in_list(cls, sequence):
         if sequence not in cls.sequence_list:
-            raise ValueError(f"{sequence} is not a valid sequence. Please choose from the available sequences.")
+            raise ValueError(
+                f"{sequence} is not a valid sequence. Please choose from the available sequences."
+            )
         return sequence
 
     # @field_validator('sequence_args_json', mode='after')

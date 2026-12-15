@@ -93,7 +93,9 @@ Diffraction = Annotated[MonochromaticBeam | TimeOfFlight, Field(discriminator="m
 class Phase(ClientModel):
     name: str
     space_group: str
-    crystal_system: Literal["cubic", "tetragonal", "orthorhombic", "monoclinic", "triclinic", "hexagonal", "trigonal"]
+    crystal_system: Literal[
+        "cubic", "tetragonal", "orthorhombic", "monoclinic", "triclinic", "hexagonal", "trigonal"
+    ]
     formula: str | None = None
 
 

@@ -14,7 +14,9 @@ def client():
 @pytest.fixture
 def sent(monkeypatch):
     calls = []
-    monkeypatch.setattr(requests, "request", lambda method, url, **kwargs: calls.append((method, url, kwargs)))
+    monkeypatch.setattr(
+        requests, "request", lambda method, url, **kwargs: calls.append((method, url, kwargs))
+    )
     return calls
 
 

@@ -190,7 +190,9 @@ class SampleParametersBraggBrentano(SampleParametersBase):
 
 
 SampleParameters = Annotated[
-    SampleParametersDebyeScherrerCW | SampleParametersDebyeScherrerTOF | SampleParametersBraggBrentano,
+    SampleParametersDebyeScherrerCW
+    | SampleParametersDebyeScherrerTOF
+    | SampleParametersBraggBrentano,
     Field(discriminator="type"),
 ]
 
@@ -401,7 +403,8 @@ class InstrumentParametersTOF(InstrumentParametersBase):
 
 
 InstrumentParameters = Annotated[
-    InstrumentParametersPXC | InstrumentParametersPNC | InstrumentParametersTOF, Field(discriminator="type")
+    InstrumentParametersPXC | InstrumentParametersPNC | InstrumentParametersTOF,
+    Field(discriminator="type"),
 ]
 
 
@@ -437,7 +440,9 @@ class AtomParametersAnisotropic(AtomParametersBase):
     U23: ConstrainableFloat | None = None
 
 
-AtomParameters = Annotated[AtomParametersIsotropic | AtomParametersAnisotropic, Field(discriminator="adp_model")]
+AtomParameters = Annotated[
+    AtomParametersIsotropic | AtomParametersAnisotropic, Field(discriminator="adp_model")
+]
 
 
 class Fractions(ClientModel):
@@ -471,7 +476,9 @@ class EllipsoidalSizeModel(ClientModel):
     LGmix: RefinableFloat
 
 
-SizeModel = Annotated[IsotropicSizeModel | UniaxialSizeModel | EllipsoidalSizeModel, Field(discriminator="model")]
+SizeModel = Annotated[
+    IsotropicSizeModel | UniaxialSizeModel | EllipsoidalSizeModel, Field(discriminator="model")
+]
 
 
 class IsotropicMustrainModel(ClientModel):
@@ -509,7 +516,8 @@ class GeneralizedMustrainModel(ClientModel):
 
 
 MustrainModel = Annotated[
-    IsotropicMustrainModel | UniaxialMustrainModel | GeneralizedMustrainModel, Field(discriminator="model")
+    IsotropicMustrainModel | UniaxialMustrainModel | GeneralizedMustrainModel,
+    Field(discriminator="model"),
 ]
 
 
@@ -536,7 +544,9 @@ class SphericalHarmonicsModel(ClientModel):
         return self
 
 
-PreferredOrientationModel = Annotated[MarchDollaseModel | SphericalHarmonicsModel, Field(discriminator="model")]
+PreferredOrientationModel = Annotated[
+    MarchDollaseModel | SphericalHarmonicsModel, Field(discriminator="model")
+]
 
 
 class HydrostaticStrainModel(ClientModel):

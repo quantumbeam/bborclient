@@ -20,7 +20,9 @@ def repr_value(value, depth) -> str:
     elif isinstance(value, BaseModel):
         prefix = f"{value.__repr_name__()}("
         sep = f",{br}{ind2}"
-        elements = f"{br}{ind2}" + sep.join(f"{k}={repr_value(v, depth + 1)}" for k, v in value.__repr_args__())
+        elements = f"{br}{ind2}" + sep.join(
+            f"{k}={repr_value(v, depth + 1)}" for k, v in value.__repr_args__()
+        )
         suffix = f"{br}{ind1})"
         return prefix + elements + suffix
     else:

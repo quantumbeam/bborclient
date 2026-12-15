@@ -33,7 +33,12 @@ def test_methods_needing_a_token_keep_their_name_docstring_and_signature():
     method = BBORClient.get_optuna_study
     assert method.__name__ == "get_optuna_study"
     assert method.__doc__ == method.__wrapped__.__doc__
-    assert list(inspect.signature(method).parameters) == ["self", "study_name", "return_json", "return_response"]
+    assert list(inspect.signature(method).parameters) == [
+        "self",
+        "study_name",
+        "return_json",
+        "return_response",
+    ]
 
 
 def test_a_method_needing_a_token_refuses_without_one():

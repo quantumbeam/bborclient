@@ -102,6 +102,6 @@ class TaskAggregation(BaseModel):
 
     queues: QueueScope = Field(default_factory=QueueScope)
 
-    workers: defaultdict[WorkerName, Annotated[WorkerScope, Field(default_factory=WorkerScope)]] = Field(
-        default_factory=lambda: defaultdict(WorkerScope)
+    workers: defaultdict[WorkerName, Annotated[WorkerScope, Field(default_factory=WorkerScope)]] = (
+        Field(default_factory=lambda: defaultdict(WorkerScope))
     )

@@ -27,7 +27,10 @@ def test_bragg_brentano_sample_parameters_survive_json():
 
 def json_names(model: type[BaseModel]) -> list[str]:
     """The keys a model's fields get in its JSON, which uses the aliases."""
-    return [field.serialization_alias or field.alias or name for name, field in model.model_fields.items()]
+    return [
+        field.serialization_alias or field.alias or name
+        for name, field in model.model_fields.items()
+    ]
 
 
 MODELS = [

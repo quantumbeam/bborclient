@@ -124,7 +124,9 @@ def reflection_df(
             "ExtP",
         )
     else:
-        raise ValueError(f"Unexpected reflection list: {len(reflist[0])} columns, neither CW (15) nor TOF (18)")
+        raise ValueError(
+            f"Unexpected reflection list: {len(reflist[0])} columns, neither CW (15) nor TOF (18)"
+        )
     df = pd.DataFrame(
         data=reflist,
         columns=columns,
@@ -199,7 +201,13 @@ def plot_fitline(
                 y=[4 + 2 * i] * len(df),
                 yaxis="y2",
                 mode="markers",
-                marker=dict(symbol="line-ns", size=3, line_width=1, color=colors[i + 5], line_color=colors[i + 5]),
+                marker=dict(
+                    symbol="line-ns",
+                    size=3,
+                    line_width=1,
+                    color=colors[i + 5],
+                    line_color=colors[i + 5],
+                ),
                 hovertext=df["HKL"],
                 name=phase.name,
                 hoverinfo="name+text",
@@ -311,7 +319,9 @@ def print_parameters(
 
 
 def calc_weight_fractions(phase: G2Phase, gpx: G2Project) -> models.ErrorPropergatedFloat:
-    scales = np.array([p.getHAPvalues(gpx.histogram(0))["Scale"][0] for p in gpx.phases() if p is not None])
+    scales = np.array(
+        [p.getHAPvalues(gpx.histogram(0))["Scale"][0] for p in gpx.phases() if p is not None]
+    )
     volumes = np.array([p.get_cell_and_esd()[0]["volume"] for p in gpx.phases() if p is not None])
     masses = np.array([p["General"]["Mass"] for p in gpx.phases() if p is not None])
     pId = phase["pId"]
@@ -323,7 +333,9 @@ def calc_weight_fractions(phase: G2Phase, gpx: G2Project) -> models.ErrorProperg
 
 
 def calc_mol_fractions(phase: G2Phase, gpx: G2Project) -> models.ErrorPropergatedFloat:
-    scales = np.array([p.getHAPvalues(gpx.histogram(0))["Scale"][0] for p in gpx.phases() if p is not None])
+    scales = np.array(
+        [p.getHAPvalues(gpx.histogram(0))["Scale"][0] for p in gpx.phases() if p is not None]
+    )
     volumes = np.array([p.get_cell_and_esd()[0]["volume"] for p in gpx.phases() if p is not None])
     pId = phase["pId"]
     molfrac = scales[pId] * volumes[pId] / ((scales * volumes).sum())

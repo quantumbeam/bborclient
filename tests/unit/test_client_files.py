@@ -53,10 +53,14 @@ def test_nothing_is_sent_when_no_file_is_on_the_server(client, method):
     assert client.sent == []
 
 
-@pytest.mark.parametrize("method, endpoint", [("upload_prm", "file/prm"), ("upload_cif", "file/cif")])
+@pytest.mark.parametrize(
+    "method, endpoint", [("upload_prm", "file/prm"), ("upload_cif", "file/cif")]
+)
 def test_upload_reads_a_read_only_file(client, tmp_path, method, endpoint):
     path = tmp_path / "input.txt"
     path.write_text("content")
     path.chmod(0o444)
     getattr(client, method)(path)
-    assert [(sent_endpoint, sent_method) for sent_endpoint, sent_method, _ in client.sent] == [(endpoint, "post")]
+    assert [(sent_endpoint, sent_method) for sent_endpoint, sent_method, _ in client.sent] == [
+        (endpoint, "post")
+    ]

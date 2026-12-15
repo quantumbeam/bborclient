@@ -28,7 +28,9 @@ def optuna_table_json(response: Response) -> str:
     return body if isinstance(body, str) else response.text
 
 
-def present_files(filenames: list[str] | str, on_server: list[str], ignore_absent_files: bool) -> list[str]:
+def present_files(
+    filenames: list[str] | str, on_server: list[str], ignore_absent_files: bool
+) -> list[str]:
     """The names among filenames that are in on_server. An absent one is skipped with a message,
     or raises ValueError if ignore_absent_files is False."""
     if isinstance(filenames, str):
@@ -725,7 +727,9 @@ class BBORClient:
         query = {
             "parent_study.$id": str(study_id),
         }
-        return self.find_trials(query=query, return_dict=return_dict, return_response=return_response)
+        return self.find_trials(
+            query=query, return_dict=return_dict, return_response=return_response
+        )
 
     @require_token
     def get_best_trials(

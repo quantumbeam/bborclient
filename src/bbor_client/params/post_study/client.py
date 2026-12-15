@@ -34,9 +34,13 @@ class StudyNameInput(BaseModel):
         studyname_present = self.study_name is not None
         studynamebase_present = self.study_name_base is not None
         if studyname_present + studynamebase_present == 2:
-            raise KeyError("Exclusive parameters are specified. Choose either study_name or study_name_base.")
+            raise KeyError(
+                "Exclusive parameters are specified. Choose either study_name or study_name_base."
+            )
         if studyname_present + studynamebase_present == 0:
-            raise KeyError("Required parameter is missing. Specify either study_name or study_name_base.")
+            raise KeyError(
+                "Required parameter is missing. Specify either study_name or study_name_base."
+            )
         return self
 
 
@@ -127,7 +131,9 @@ class CIFFileInput(BaseModel):
         cif_filenames_present = self.cif_filenames is not None
         ciffiles_present = self.ciffiles is not None
         if cif_filenames_present + ciffiles_present > 1:
-            raise KeyError("Exclusive parameters specified. Choose either cif_filenames or ciffiles")
+            raise KeyError(
+                "Exclusive parameters specified. Choose either cif_filenames or ciffiles"
+            )
         return self
 
     @model_validator(mode="after")
