@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v1.2.0 (2026-12-16)
+
+### Continuous Integration
+
+- Merge each release back into dev
+  ([`e89063c`](https://github.com/quantumbeam/bborclient/commit/e89063ce9374fd038f4af2e9a1f820361c6b1270))
+
+### Features
+
+- Send the client version in User-Agent
+  ([`df98da1`](https://github.com/quantumbeam/bborclient/commit/df98da1524b7114ba0bb647f00fe38d164794898))
+
+- Show deprecation warnings raised from the user's own modules
+  ([`4aa9fea`](https://github.com/quantumbeam/bborclient/commit/4aa9fea96d8107ada7fe2e0db29e883bb29ef8d2))
+
+
 ## v1.1.1 (2026-12-11)
 
 ### Bug Fixes
